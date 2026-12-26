@@ -762,17 +762,14 @@ const desertBattle=(()=>{
     if(i===4)foe.src=bossPath(b.story,7)
     arena.insertAdjacentHTML('beforeend','<span class="bossAura" aria-hidden="true">'+['','','◯  °　○  ˚　◯','','♥'][i]+'</span>')
    }
-   arena.querySelector('.foePlan').hidden=true
-   const hint=i===1?'방어 시 두 번째 충격파 무효|Guard to stop the shockwave|防御で衝撃波を無効化':profiles[i].length>1?'방어로 모든 타격 완화|Guard against all hits|防御で全段を軽減':'방어로 피해 완화|Guard to reduce damage|防御でダメージ軽減'
-   row.innerHTML='<span role="status" class="omen">⚠ '+text('다음 턴|Next turn|次のターン')+' · '+text(specialNames[i])+'<small>'+text(hint)+'</small></span>'
   }
  }
  function bindArt(box,btn,id,b,a){
   const row=box.querySelector('.passionRow')
   btn.className='superButton'
   const label=text('초필살기|Super Move|超必殺技')+' ✦ '+artName(id)
-  const amount=Math.min(b.hp,superPower(id,a,nextMove(b)==='brace'))
-  const desc='−'+amount+' HP · '+text(id==='chris'?'다음 턴 위력 −25%|Enemy power −25% next turn|次のターン敵威力−25%':'3연타 · 피해의 25% 회복|3 hits · Heal 25%, max 20|3連撃・25%回復、上限20')
+  const amount=superPower(id,a,false)
+  const desc=text('기본|Base|基本')+' −'+amount+' HP · '+text(id==='chris'?'다음 턴 위력 −25%|Enemy power −25% next turn|次のターン敵威力−25%':'3연타 · 피해의 25% 회복|3 hits · Heal 25%, max 20|3連撃・25%回復、上限20')
   btn.textContent=label;btn.title=desc
   let held=false,timer
   btn.onpointerdown=ev=>{
@@ -830,11 +827,10 @@ const desertBattle=(()=>{
    const first=initiative(a,e)?hero:enemy
    const bar=(n,max)=>'<i><b style="width:'+100*n/max+'%"></b></i>'
    const card=(name,agi,hp,max,mp)=>'<div>'+name+' <small>'+w[6]+' '+agi+'</small><br><span>HP '+hp+'/'+max+(mp||'')+'</span>'+bar(hp,max)+'</div>'
-   const next=nextMove(b)
-   const hint={inhale:['다음 턴 화염 숨결','Fire Breath next','次は炎の息吹'],brace:['받는 피해 절반','Half damage taken','被ダメージ半減'],bloom:['HP +10','HP +10','HP +10']}[next]?.[lang()]
-   const intent=end?'':'<span class="foePlan">'+['다음','Next','次'][lang()]+' · '+(hint?moveName(next,b.story)+' · '+hint:description(next,b.story))+'</span>'
+   // Only populate the cast label once the move starts, including in replays.
+   const intent=end?'':'<span class="foePlan"></span>'
    const logs=timeline(events).map(([who,k,n,crit,heal,reaction])=>(who?enemy:hero)+' · '+(who?description(k,b.story):label[k])+(reaction==='brace'?' · '+braceLabel():reaction==='block'||reaction==='miss'?' · '+reactionText(reaction):'')+(crit?' ✦ '+w[16]:'')+(n==null||!n&&(who||k==='guard')?'':' '+(n>=0?'+':'')+n+(k==='guard'?' MP':' HP'))+(heal?'　+'+heal+' HP':'')).join('<br>')
-   box.innerHTML='<section><div class="fightTop">'+card(hero,a.agility,end==='lose'?0:s.hp,s.max,'　MP '+s.mp+'/'+s.maxMp)+'<strong>'+w[4]+' '+b.round+'<br>'+w[5]+' · '+first+'</strong>'+card(enemy,e.agility,b.hp,e.hp)+'</div>'+
+   box.innerHTML='<section class="'+(end?'result':'playing')+'"><div class="fightTop">'+card(hero,a.agility,end==='lose'?0:s.hp,s.max,'　MP '+s.mp+'/'+s.maxMp)+'<strong>'+w[4]+' '+b.round+'<br>'+w[5]+' · '+first+'</strong>'+card(enemy,e.agility,b.hp,e.hp)+'</div>'+
     '<div class="fightArena"><img alt="" src="'+adventureGear.path(id,s.armor,'right1')+'">'+(end==='win'?'<span aria-hidden="true" style="width:39%"></span>':'<img alt="" src="'+(b.story==null?'desert/'+e.image+'.webp':bossPath(b.story,0))+'" >')+intent+'</div>'+
     '<div class="fightLog" aria-live="polite">'+(logs||hero+'　✦　'+enemy)+'</div><div class="fightActions"></div></section>'
    const arena=box.querySelector('.fightArena')
@@ -924,8 +920,8 @@ const desertBattle=(()=>{
        if(k==='super'||k.startsWith('oath')){
         const meter=cards[who].querySelector('.passionGauge')
         if(meter)meter.outerHTML=gauge(0)
-        if(bar){
-         const item=bar.querySelector(who?'.omen':'.superButton')
+        if(bar&&!who){
+         const item=bar.querySelector('.superButton')
          if(item)item.style.visibility='hidden'
         }
         if(!who){
