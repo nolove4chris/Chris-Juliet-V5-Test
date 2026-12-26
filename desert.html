@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Chris &amp; Juliet · Golden Sands</title>
+<link rel="stylesheet" href="desert/style.css">
+<body class="dStandalone"><main id="sand"></main>
+<script src="desert/layout.js"></script><script src="desert/view.js"></script>
+<script>
+const lang=new URL(location.href).searchParams.get('lang')
+document.documentElement.lang=['en','ja'].includes(lang)?lang:'ko'
+sandView(document.querySelector('#sand'),()=>location.assign('./?lang='+document.documentElement.lang))
+</script></body></html>

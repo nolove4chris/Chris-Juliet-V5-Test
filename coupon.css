@@ -1,0 +1,42 @@
+#boutique,#boutiqueFloor,#boutiqueShade{position:absolute;inset:0}
+#boutique{z-index:8;animation:appear .3s;background:#52353c;font-size:clamp(14px,3.75cqw,21px)}
+#boutiqueFloor{background:url(img/boutique.webp) center/100% 100%}
+#boutique .crest{background:linear-gradient(#36938a,#124c54);font-size:5.8cqw;box-shadow:inset 0 0 0 3px #499890,0 3px 6px #33233855}
+#boutiqueMode{position:absolute;bottom:max(2%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#103842db;color:white;border-radius:2em;padding:1cqw 3cqw;font-size:3.2cqw}
+#hana,#cabinet,#shopper{position:absolute;transform:translate(-50%,-100%)}
+#shopper{width:26%;pointer-events:none}
+#shopper,#hana img{filter:drop-shadow(0 4px 2px #40231955)}
+#hana span,#cabinet span{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);background:#fff9e5;border-radius:2em;color:#502649;font-size:3.35cqw;padding:1cqw 2.4cqw;white-space:nowrap;border:1.4px solid #a96b36;box-shadow:0 2px 4px #52311a66;animation:float 2s infinite ease-in-out}
+#boutiqueShade:not([hidden]){background:linear-gradient(#40223220,#2e1736bb);display:flex;align-items:end;justify-content:center;padding-bottom:max(2%,env(safe-area-inset-bottom))}
+#couponSheet{background:linear-gradient(#fffdf5,#fff0da);width:95%;max-height:92%;overflow:auto;overscroll-behavior:contain;border:2px solid #bb8252;border-radius:6cqw;padding:5cqw;box-shadow:inset 0 0 0 3px ivory,inset 0 0 0 4px #ebc796,0 3px 14px #632a2455;animation:appear .2s;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#couponSheet .strip,#couponSheet .speaker{display:flex;align-items:center;gap:2.5cqw;margin-bottom:2cqw}
+#couponHeading{font-size:5cqw;color:#1b565b;flex:1}
+#couponSheet button,#newTicket{border-radius:5cqw;background:#f0dec8;color:#603448;min-height:11cqw;padding:1.8cqw 3cqw;font-weight:750}
+#couponSheet .mainAct,#newTicket{background:linear-gradient(#338d87,#13535a);color:white}
+#couponSheet .strip button{border-radius:50%;font-size:5cqw;width:11cqw}
+#couponSheet .speaker img{width:35%;background:linear-gradient(#d8efea,#ffdbcb);border-radius:42% 42% 2cqw 2cqw}
+#couponSheet small{display:block;font-size:max(12px,3.2cqw);color:#78503e;margin:1.7cqw 0}
+#couponSheet .act{display:flex;gap:2cqw;margin:2.5cqw 0 0}
+#couponSheet .act button{flex:1}
+#boutique .guide{background:#113842e8}
+#boutique .dock button{font-size:3.5cqw;padding-inline:1cqw}
+#couponSheet label{display:block;margin:2cqw 0}
+#couponSheet input,#couponSheet textarea{display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;border:1px solid #ccb68b;padding:2cqw;border-radius:2cqw;background:#fffefa;font:16px/1.45 system-ui;color:#443220;user-select:text;resize:none}
+#couponSheet .mini{display:flex;gap:1.8cqw;align-items:center;flex-wrap:wrap;margin:1.5cqw 0}
+#couponSheet .mini button,#couponSheet .remove{font-size:max(13px,3.3cqw);min-height:8.8cqw;padding:1cqw 3cqw}
+#couponSheet .error{color:#992b40}
+#couponSheet .empty{text-align:center;margin:5cqw 0}
+#couponSheet .empty img{width:24%;margin:0 auto 2cqw}
+@media(prefers-reduced-motion:reduce){#boutique,#couponSheet,#hana span,#cabinet span{animation:none}}
+#hana{width:13%;left:30%;top:62%}
+#hana span{bottom:96%}
+#cabinet{width:43%;height:30%;left:74%;top:50%}
+#cabinet span{bottom:79%}
+#couponSheet .ticket{margin:3cqw 0;padding:3cqw 4cqw;border:1px solid #dfad8d;border-radius:3cqw;background:linear-gradient(112deg,#fffaf3,#ffe1df);box-shadow:0 3px 7px #864c3520}
+#couponSheet .ticket strong{font-size:4.6cqw;color:#913b56}
+#couponSheet .ticket p{white-space:pre-wrap;margin:1.5cqw 0}
+#couponSheet .ticket footer{border-top:1px dashed #cd947b;margin-top:2cqw;padding-top:1cqw}
+#couponSheet .ticket button{width:100%}
+#couponSheet .tabs button{padding:1cqw 0;font-size:3.4cqw}
+#couponSheet .speaker img{flex:none}
+#couponSheet .error:empty{display:none}

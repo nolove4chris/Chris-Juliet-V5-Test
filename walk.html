@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Chris &amp; Juliet · Golden Sands</title>
+<link rel="stylesheet" href="desert/style.css">
+<body class="dStandalone"><main id="sand"></main>
+<script src="status/engine.js"></script><script src="desert/layout.js"></script><script src="adventure/journey.js"></script><script src="desert/routes.js"></script><script src="desert/walk.js"></script><script src="desert/view.js"></script>
+<script>
+const lang=new URL(location.href).searchParams.get('lang')
+document.documentElement.lang=['en','ja'].includes(lang)?lang:'ko'
+const leave=async()=>{await journey.rest(actor==="juliet"?"juliet":"chris");location.assign("./?lang="+document.documentElement.lang)}
+let actor=new URL(location.href).searchParams.get("actor")
+if(!actor)try{actor=localStorage.getItem("cj.v5.welcome.1")}catch{}
+sandView(document.querySelector("#sand"),leave,actor==="juliet"?"juliet":"chris",()=>{})
+</script></body></html>

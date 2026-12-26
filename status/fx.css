@@ -1,0 +1,67 @@
+#fxTest{margin:0;background:#edceb3 url(../img/maps/town.webp) center/cover fixed;font:600 16px system-ui;color:#642435}
+#fxDemo{min-height:100dvh;display:grid;place-items:center;background:#41182957;backdrop-filter:blur(6px)}
+#fxDemo *,#cjAward *,.fxToast *{box-sizing:border-box}
+#fxDemo button,#fxDemo select,#cjAward button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.fxDemoBody,#cjAward{background:radial-gradient(ellipse at top,#fffef4,#fff0d6);border:4px double #ca842a;box-shadow:0 14px 50px #37132475,inset 0 0 0 3px #fff9e6;color:#772337;border-radius:28px;text-align:center}
+.fxDemoBody{width:min(94vw,450px);padding:18px;margin:12px 0}
+.fxTools,.fxPick{display:flex;justify-content:space-between;gap:10px}
+#fxDemo h1{font:bold clamp(23px,6vw,30px) Georgia,serif;margin:16px 0 10px}
+#fxDemo .fxPick button{position:relative;width:49%;padding:0;opacity:.7;filter:saturate(.65)}
+#fxDemo .fxPick button[aria-pressed=true]{opacity:1;filter:drop-shadow(0 3px 5px #bf650d77)}
+.fxPick img{width:100%;display:block}
+.fxPick b{position:absolute;bottom:7.7%;left:0;width:100%;font:bold 19px Georgia;color:#1b4b82}
+.fxPick button+button b{color:#9d1e41}
+.fxButtons{display:grid;gap:8px;margin-top:14px}
+#fxDemo .fxButtons button,#cjAward button{padding:10px 16px;color:#fff4d7;background:linear-gradient(#b83054,#7a0b31);border:3px double #f5c464;border-radius:30px;box-shadow:0 2px 3px #6e300c40;font-weight:700}
+#fxDemo p{font-size:13px;font-weight:500}
+#fxDemo a{color:#70212d}
+#cjAward{padding:0;width:min(88vw,52dvh,410px);max-height:94dvh;overflow:auto;container-type:inline-size;animation:fxIn .38s ease-out;font-family:system-ui}
+#cjAward::backdrop{background:#2f10286b;backdrop-filter:blur(4px)}
+.fxCard{padding-bottom:5cqw;overflow:hidden;position:relative}
+#fxTitle{position:absolute;z-index:2;top:5cqw;left:12%;width:76%;border-radius:60% 60% 25% 25%;padding:3cqw 0;background:linear-gradient(#b22047,#7b0f2a);border:3px double #f8cb6d;font:700 7.4cqw Georgia,serif;color:#fff2c8;text-shadow:0 2px #6e1330}
+.fxSky{height:77cqw;background:radial-gradient(#fff8d8 5%,#ffefa785 42%,#eeae7930),url(../img/maps/town.webp) center/cover;position:relative;isolation:isolate;border-bottom:4px double #d79135}
+.fxRays{position:absolute;inset:0;overflow:hidden}
+.fxRays:before{content:'';position:absolute;inset:-65%;background:repeating-conic-gradient(#fff5aa99 0deg,transparent 9deg 20deg);animation:fxSpin 18s linear infinite}
+.fxSky img{position:absolute;bottom:0;left:1%;width:66%;filter:drop-shadow(0 3px 3px #692b1559);animation:fxJoy .65s ease-out}
+.fxBadge{position:absolute;top:56%;left:74%}
+#cjAward .fxCoin{position:absolute;width:38cqw;aspect-ratio:190/224;top:-22cqw;left:-19cqw;--tone:#154aaa;filter:drop-shadow(0 2px 6px #92470266)}
+#cjAward.juliet .fxCoin{--tone:#bd114f}
+.fxCoin strong{font:bold 10cqw/1 Georgia}
+.fxOld{animation:fxOut .65s ease-in forwards}
+.fxNew{animation:fxReveal .76s .62s both}
+.fxName{font:bold 7cqw Georgia;color:#204982;overflow-wrap:anywhere;margin-top:5cqw}
+.juliet .fxName{color:#a91b53}
+.fxStep{font:bold 8.8cqw Georgia;color:#742034}
+.fxRank{color:#9b561e;margin:1cqw 0;font-weight:750;font-size:5cqw}
+.fxGain{display:flex;justify-content:space-evenly;gap:1cqw;margin:4cqw 2cqw;font-size:4cqw}
+.fxGain b{color:#21714c}
+#cjAward button{width:66%;font-size:4.7cqw}
+.fxToast{position:fixed;inset:12dvh auto auto 50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:9px;pointer-events:none;overflow:visible;margin:0;padding:5px 19px 6px 8px;border:3px double #f6c85e;border-radius:40px;background:#fff5df;color:#154684;box-shadow:0 4px 18px #47102157;font:700 16px system-ui;white-space:nowrap;animation:fxFloat 2s both}
+.fxToast.juliet{color:#ac1949}
+.fxToast strong{color:#8b4714}.fxToast img{width:43px}
+.fxTrack{overflow:hidden;background:#e7d3bb;border-radius:6px;height:6px;margin-top:4px}
+.fxTrack i{height:100%;display:block;background:#289bea;border-radius:inherit}
+.juliet .fxTrack i{background:#ef5895}
+.fxStar{position:absolute;top:50%;left:50%;width:13px;height:18px;background:radial-gradient(white 15%,#fff5ad 38%,#ffb100 66%);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);pointer-events:none;z-index:3}
+@keyframes fxFloat{0%{opacity:0;translate:0 18px}15%,76%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -22px}}
+@keyframes fxSpin{to{transform:rotate(1turn)}}
+@keyframes fxJoy{0%{transform:translateY(30%) scale(.8)}65%{transform:translateY(-8%)}}
+@keyframes fxIn{from{transform:scale(.85);opacity:0}}
+@keyframes fxOut{to{transform:rotateY(90deg);filter:brightness(2);opacity:0}}
+@keyframes fxReveal{0%{transform:rotateY(-90deg);filter:brightness(2)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#cjAward,#cjAward *,.fxRays:before,.fxToast{animation:none!important}.fxOld{display:none}}
+#cjAward .fxCoin:before{content:'';position:absolute;inset:0;background:url(atlas.png) 4.45% 20.8%/539% auto;clip-path:polygon(30% 18%,35% 3%,65% 3%,70% 18%,87% 28%,98% 47%,98% 84%,84% 96%,50% 100%,16% 96%,2% 82%,2% 46%,13% 29%);filter:var(--metal)}
+#cjAward.juliet .fxCoin:before{background-position:61.5% 20.8%}
+#cjAward .tier0{--metal:sepia(.8) saturate(1.6) hue-rotate(-20deg) brightness(.85)}
+#cjAward .tier1{--metal:grayscale(.95) brightness(1.23)}
+#cjAward .tier2{--metal:saturate(1.18)}
+#cjAward .tier3{--metal:hue-rotate(150deg) brightness(1.25)}
+#cjAward .tier4{--metal:hue-rotate(255deg) saturate(1.3)}
+#cjAward .tier5{--metal:saturate(1.6) brightness(1.24) drop-shadow(0 0 3px gold)}
+#cjAward .fxCoin b{position:absolute;inset:25% 12% 11%;background:radial-gradient(at top,color-mix(in srgb,var(--tone),white 30%),var(--tone) 60%,#421544);border-radius:50%;color:#fff9dc;font:bold 7cqw Georgia;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #380a29}
+#cjAward .tier5 b{box-shadow:0 0 0 2px #ffe165,0 0 7px #fff392}
+#cjAward .fxCoin:before{clip-path:polygon(30% 19%,35% 4%,65% 4%,70% 19%,87% 30%,98% 47%,98% 84%,84% 96%,50% 100%,16% 96%,2% 82%,2% 46%,13% 30%)}
+.fxSky{height:82cqw}
+.fxSky img{width:61%;left:3%}
+.fxBadge{top:61%}
+#fxTitle{top:4cqw}

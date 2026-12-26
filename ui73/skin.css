@@ -1,0 +1,262 @@
+:root,dialog[data-skin="sakura"]{
+ --cj-skin:sakura;
+ --cj-dialogue:url(sakura/dialogue.webp);
+ --cj-dialogue-cut:106 0 85 0 fill;
+ --cj-dialogue-width:9.71cqw 0 7.79cqw 0;
+ --cj-popup:url(sakura/popup.webp);
+ --cj-popup-cut:141 0 114 0 fill;
+ --cj-popup-width:14.45cqw 0 11.69cqw 0;
+ --cj-primary:url(sakura/primary.webp);
+ --cj-primary-cut:0 114 0 114 fill;
+ --cj-secondary:url(sakura/secondary.webp);
+ --cj-secondary-cut:0 114 0 114 fill;
+ --cj-danger:url(sakura/danger.webp);
+ --cj-danger-cut:0 112 0 112 fill;
+ --cj-nameplate:url(sakura/nameplate.webp);
+ --cj-nameplate-cut:0 114 0 114 fill;
+ --cj-success:url(sakura/success.webp);
+ --cj-failure:url(sakura/failure.webp);
+ --cj-close:url(sakura/close.webp);
+ --cj-back:url(sakura/back.webp);
+}
+#post,#boutique,dialog[data-skin="rose"]{
+ --cj-skin:rose;
+ --cj-dialogue:url(rose/dialogue.webp);
+ --cj-dialogue-cut:108 0 87 0 fill;
+ --cj-dialogue-width:9.90cqw 0 7.97cqw 0;
+ --cj-popup:url(rose/popup.webp);
+ --cj-popup-cut:143 0 115 0 fill;
+ --cj-popup-width:14.16cqw 0 11.39cqw 0;
+ --cj-primary:url(rose/primary.webp);
+ --cj-primary-cut:0 113 0 113 fill;
+ --cj-secondary:url(rose/secondary.webp);
+ --cj-secondary-cut:0 113 0 113 fill;
+ --cj-danger:url(rose/danger.webp);
+ --cj-danger-cut:0 113 0 113 fill;
+ --cj-nameplate:url(rose/nameplate.webp);
+ --cj-nameplate-cut:0 114 0 114 fill;
+ --cj-success:url(rose/success.webp);
+ --cj-failure:url(rose/failure.webp);
+ --cj-close:url(rose/close.webp);
+ --cj-back:url(rose/back.webp);
+}
+#tower,dialog[data-skin="moon"]{
+ --cj-skin:moon;
+ --cj-dialogue:url(moon/dialogue.webp);
+ --cj-dialogue-cut:85 0 69 0 fill;
+ --cj-dialogue-width:7.94cqw 0 6.44cqw 0;
+ --cj-popup:url(moon/popup.webp);
+ --cj-popup-cut:136 0 110 0 fill;
+ --cj-popup-width:14.43cqw 0 11.67cqw 0;
+ --cj-primary:url(moon/primary.webp);
+ --cj-primary-cut:0 111 0 111 fill;
+ --cj-secondary:url(moon/secondary.webp);
+ --cj-secondary-cut:0 111 0 111 fill;
+ --cj-danger:url(moon/danger.webp);
+ --cj-danger-cut:0 112 0 112 fill;
+ --cj-nameplate:url(moon/nameplate.webp);
+ --cj-nameplate-cut:0 114 0 114 fill;
+ --cj-success:url(moon/success.webp);
+ --cj-failure:url(moon/failure.webp);
+ --cj-close:url(moon/close.webp);
+ --cj-back:url(moon/back.webp);
+}
+#loveGarden,#ourHouse,#library,#loveShop,dialog[data-skin="garden"]{
+ --cj-skin:garden;
+ --cj-dialogue:url(garden/dialogue.webp);
+ --cj-dialogue-cut:157 0 96 0 fill;
+ --cj-dialogue-width:14.89cqw 0 9.10cqw 0;
+ --cj-popup:url(garden/popup.webp);
+ --cj-popup-cut:244 0 125 0 fill;
+ --cj-popup-width:24.56cqw 0 12.58cqw 0;
+ --cj-primary:url(garden/primary.webp);
+ --cj-primary-cut:0 108 0 108 fill;
+ --cj-secondary:url(garden/secondary.webp);
+ --cj-secondary-cut:0 108 0 108 fill;
+ --cj-danger:url(garden/danger.webp);
+ --cj-danger-cut:0 108 0 108 fill;
+ --cj-nameplate:url(garden/nameplate.webp);
+ --cj-nameplate-cut:0 110 0 110 fill;
+ --cj-success:url(garden/success.webp);
+ --cj-failure:url(garden/failure.webp);
+ --cj-close:url(garden/close.webp);
+ --cj-back:url(garden/back.webp);
+}
+/* Extend only the middle of each frame. Keep the original panels and scroll areas. */
+body :is(#panel,#letter,#fileCard,#podSheet,#bookSheet,#couponSheet,#gInventory,#hInventory,#photoBox section,#loveShop .lsSheet,.cj-question form,.qPaper,#welcome .wPaper){
+ background:none!important;border:0 solid transparent!important;border-radius:0!important;box-shadow:none!important;
+ border-image:var(--cj-popup) var(--cj-popup-cut) / var(--cj-popup-width) stretch!important;
+ filter:drop-shadow(0 4px 6px #32101e4d);
+}
+body :is(#panel,#letter,#fileCard,#podSheet,#bookSheet,#couponSheet,#photoBox section){
+ padding:11cqw 7.6cqw 9cqw;scroll-padding-block:9cqw;scrollbar-width:thin
+}
+body :is(#panel:has(.face),#letter:has(.welcome),#fileCard:has(.speaker),#podSheet:has(.speaker),#bookSheet:has(.speaker),#couponSheet:has(.speaker),#loveShop .lsSheet.talk,.qPaper,#welcome .wPaper){
+ border-image:var(--cj-dialogue) var(--cj-dialogue-cut) / var(--cj-dialogue-width) stretch!important
+}
+body :is(#panel:has(.face),#letter:has(.welcome),#fileCard:has(.speaker),#podSheet:has(.speaker)){padding-top:6.5cqw}
+body :is(#panel,#letter,#fileCard,#podSheet,#bookSheet,#couponSheet) :is(.speaker img,.welcome img,.face){
+ background:transparent;width:34%;flex:none;filter:drop-shadow(0 2px 2px #5a361f40);border-radius:0
+}
+body :is(.speaker,.welcome,.row,.strip,.line)>:is(div,strong){min-width:0;overflow-wrap:anywhere}
+body :is(#fileCard,#bookSheet,#couponSheet,#podSheet,#letter,#panel) :is(.act,.options,.row){
+ flex-wrap:wrap;row-gap:1.6cqw
+}
+/* Raised enamel buttons */
+body :is(.dock button:nth-child(2),.lsBar .wine,.lsRow button,.lsSheet .wide,.act button,.options button,#panel .row button:not(.x),.profileSave,.qPaper button,#welcome .wPrimary,#leaveBoard,#gSave,#gCancel,#hSave,#hCancel,#gPlace,#hPlace,#gTake,#hTake,#photoReset,#photoChange,#photoPut,.cj-question button:not(.cj-back),#couponSheet .ticket .mainAct){
+ --skin-image:var(--cj-primary);--skin-cut:var(--cj-primary-cut);
+ border:0 solid transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important;
+ border-image:var(--skin-image) var(--skin-cut) / 0 min(5.8cqw,23%) stretch!important;
+ color:#fff8e5!important;font-weight:750;text-shadow:0 1px 3px #4b0e21;filter:drop-shadow(0 2px 1px #3e151b35);
+ min-height:clamp(40px,11cqw,60px);line-height:1.22;overflow-wrap:anywhere;white-space:normal
+}
+body :is(.act button:not(.mainAct),.options button:first-child,.lsRow button:not(.wine),#panel .row button:not(.rose,.blue,.x),#gCancel,#hCancel,#photoChange,.cj-cancel){
+ --skin-image:var(--cj-secondary)!important;--skin-cut:var(--cj-secondary-cut)!important;color:#512c20!important;text-shadow:0 1px #fff9!important
+}
+body :is(.act button.danger,.cj-question button.cj-danger,#hTake,#gTake,#photoReset){
+ --skin-image:var(--cj-danger)!important;--skin-cut:var(--cj-danger-cut)!important;color:white!important;text-shadow:0 1px 2px #560f0d!important
+}
+body #panel :is(#sell,#deal .blue,#f0.blue,#f1.blue,#f2.blue,#f3.blue,#f4.blue){filter:hue-rotate(242deg) drop-shadow(0 2px 1px #38121e44)!important}
+body :is(#panel .row button:not(.x),.act button,.options button,.lsRow button,.cj-question form button:not(.cj-back)){
+ padding:2cqw 4.2cqw!important;flex:1 1 29%;min-width:0;font-size:clamp(13px,3.65cqw,19px)
+}
+body #panel .row:has(#f0) button,body #panel .row:has(#q10) button{
+ padding-inline:0!important;flex:1 1 0;min-height:9cqw;border-image-width:0 2.4cqw!important;font-size:3.4cqw
+}
+body #panel .row:has(#mine) button,body .act:has(button:nth-child(3)) button{flex-basis:40%}
+body :is(.dock,.lsBar) button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.24}
+body :is(.dock,.lsBar) button:nth-child(2){padding-inline:3.6cqw!important}
+body :is(.dock,.lsBar) button:first-child{background:var(--cj-back) left center/7cqw auto no-repeat;padding-left:6.6cqw;font-size:clamp(12px,3.45cqw,18px)}
+body :is(#photoReset,#hTake,#gTake,#photoChange,#photoPut,#gPlace,#hPlace){padding:1.5cqw 5cqw!important;text-decoration:none}
+body :is(#gTake,#hTake){min-height:8.5cqw;max-height:100%;font-size:3.2cqw}
+body :is(.cj-close,.strip>button,#closeMail,#panel button.x,.lsX,#photoClose,#gClose,#hClose,.cj-back){
+ background:var(--cj-close) center/contain no-repeat!important;color:transparent!important;font-size:0!important;
+ border:0!important;box-shadow:none!important;padding:0!important;flex:none;min-width:clamp(36px,10.5cqw,52px);min-height:clamp(36px,10.5cqw,52px)
+}
+body #settingsBook button.bookBack.cj-back{background-image:var(--cj-back)!important}
+body :is(#gRibbon,#hRibbon,.qPaper strong,.lsSheet.talk strong,#panel:has(.face)>.row:first-child>strong,#letter:has(.welcome) #letterTitle,#podSheet:has(.speaker) #podHeading,#couponSheet:has(.speaker) #couponHeading,#bookSheet:has(.speaker) #bookHeading,#fileCard:has(.speaker) #caseHeading){
+ background:none!important;border:0 solid transparent!important;box-shadow:none!important;border-radius:0!important;
+ border-image:var(--cj-nameplate) var(--cj-nameplate-cut) / 0 7cqw stretch!important;
+ color:#fff6d8!important;text-align:center;text-shadow:0 1px 3px #460e21;
+ font-size:clamp(14px,4cqw,22px);line-height:1.25;padding:3.8cqw 7.5cqw 3cqw;min-width:35cqw
+}
+body :is(.qPaper strong,#panel:has(.face)>.row:first-child>strong,#fileCard:has(.speaker) #caseHeading){padding-top:5cqw;padding-bottom:1.8cqw}
+body #letterTitle{flex:1}
+#gRibbon:before,#gRibbon:after,#hRibbon:before,#hRibbon:after{display:none}
+body :is(#gInventory,#hInventory){padding:10cqw 6cqw 7cqw}
+body :is(#gRibbon,#hRibbon){max-width:76%;white-space:normal;transform:translate(-50%,-45%)}
+body #loveShop .lsSheet{padding:11cqw 7cqw 8cqw}
+body #loveShop .lsSheet.talk{padding-top:8cqw}
+body #loveShop .lsSheet.talk strong{align-self:center}
+body #loveShop .lsX{right:4cqw;top:6cqw;z-index:1}
+body #loveShop .lsHeading{padding-inline:8cqw;overflow-wrap:anywhere}
+body #loveShop .lsSheet:is(.done,.detail){overflow-y:auto}
+body #loveShop .lsSheet:is(.done,.detail)>*{flex-shrink:0}
+body #loveShop .lsSheet .lsRow button{flex-basis:38%}
+body #tower :is(.crest,.guide,#towerMode){background:#141c43;color:#fff3d8;box-shadow:0 1px 5px #08082488}
+body #podSheet,body #podSheet #podHeading{color:#fff3d7}
+body #podSheet>small{color:#ffeac2}
+body #podSheet .message,body #podSheet .pod,body #podSheet .pod small{color:#43283c}
+body #podSheet [role=alert]{color:#ffd6da}
+body #podSheet .quick button{padding-inline:1cqw!important;flex-basis:20%;font-size:3.15cqw;border-image-width:0 2.4cqw!important}
+body #podSheet .quick button:last-child{flex-basis:27%}
+body #podSheet .speaker img{filter:drop-shadow(0 0 4px #facb6760)}
+body .cj-question{width:min(94vw,57dvh,495px);container-type:inline-size;background:none;border:none;padding:0;overflow:visible;margin:auto;color:#562e24}
+.cj-question::backdrop{background:#24102588;backdrop-filter:blur(3px)}
+.cj-question[data-skin=moon]{color:#fff2db}
+.cj-question form{padding:18cqw 11cqw 14cqw;display:flex;flex-wrap:wrap;gap:3cqw;justify-content:center;position:relative}
+.cj-question strong{flex-basis:100%;text-align:center;font-size:clamp(16px,4.8cqw,23px);line-height:1.45;margin-bottom:3cqw;word-break:keep-all}
+.cj-question .cj-back{position:absolute;top:5cqw;left:6cqw}
+.cj-question form button:not(.cj-back){flex-basis:36%;font-size:clamp(14px,4cqw,20px)}
+body :is(.cj-fail,.error,.warning,#podSheet [role=alert],.saveNote.problem):not(:empty)::before,
+body :is(.cj-ok,#podSheet .success,.saveNote:not(.problem),#loveShop .done [role=status]):not(:empty)::before,
+body #panel:has(#after) .paper:before{
+ content:'';display:inline-block;vertical-align:middle;width:12cqw;height:9cqw;margin-right:1.4cqw;background:var(--cj-success) center/contain no-repeat
+}
+body :is(.cj-fail,.error,.warning,#podSheet [role=alert],.saveNote.problem):not(:empty)::before{background-image:var(--cj-failure)}
+body #letter .cj-sent img{display:none}
+body #letter .cj-sent{flex-direction:column;text-align:center}
+body #letter .cj-sent:before{content:'';width:42%;aspect-ratio:1.8;background:var(--cj-success) center/contain no-repeat}
+body #letter .cj-fail{color:#8b1729}
+body .cj-question button:focus-visible,body main button:focus-visible{outline:3px solid #cf8c21;outline-offset:1px}
+body .cj-question form button.cj-back{background-image:var(--cj-back)!important}
+body #tower #podSheet .act.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4cqw}
+body #tower #podSheet .act.quick button{padding-inline:3cqw!important;font-size:clamp(13px,3.5cqw,18px);border-image-width:0 4cqw!important}
+
+/* STEP 7-4A: the parchment stays in place, only the fields scroll. */
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet):has(.cj-fields),
+body :is(#mailForm,#deal):has(.cj-fields){
+ display:flex;flex-direction:column;min-height:0;overflow:hidden
+}
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet):has(.cj-fields){
+ max-height:min(95%,96dvh);padding-block:10.5cqw 9.5cqw
+}
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet,#mailForm,#deal):has(.cj-fields)>:not(.cj-fields,form){flex:none}
+body .cj-fields{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px;scroll-padding-block:8px}
+body .cj-fields :is(input,textarea){font-size:max(16px,1em)}
+body #podSheet .cj-fields small{color:#fff0d6}
+body :is(#bookSheet,#fileCard)>.act{order:2}
+body #panel .row:has(#f0) button,body #panel .row:has(#q10) button,
+body #tower #podSheet .act.quick button,body #couponSheet .mini button,
+body :is(#gTabs,#hTabs,#gControls,#hControls) button,
+body :is(#panel,#letter,#bookSheet,#podSheet,#couponSheet,#fileCard) :is(.act,.options,.row) button,
+body :is(#gTools,#hTools,.cj-question) button,body #loveGarden #gFlip,body #ourHouse #hFlip,
+body :is(#gInventory,#hInventory) button,body :is(.strip>button,#closeMail,#panel button.x,.cj-close,.cj-back,#gClose,#hClose){
+ min-height:44px!important
+}
+body :is(#gControls,#hControls) button,body #loveGarden #gFlip,body #ourHouse #hFlip,
+body :is(.strip>button,#closeMail,#panel button.x,.cj-close,.cj-back,#gClose,#hClose){min-width:44px!important}
+body #panel .row:has(#f0) button,body #panel .row:has(#q10) button{min-width:44px!important}
+body :is(#gInventory,#hInventory){grid-template-rows:minmax(44px,auto) minmax(0,1fr) minmax(48px,auto);row-gap:2cqw}
+body :is(#gTools,#hTools){min-height:174px;grid-template-rows:minmax(44px,auto) minmax(0,1fr) minmax(44px,auto);gap:2px}
+body :is(#gTools,#hTools)>div:nth-child(3){display:grid;grid-template-columns:44px 44px 1fr 1fr;gap:1.4cqw}
+body #loveGarden #gTools .cj-history,body #ourHouse #hTools .cj-history{padding:0;font-size:23px;width:44px}
+.cj-history:disabled{opacity:.45}
+.cj-unsaved{position:absolute;bottom:100%;right:3%;background:#5a3028eb;border-radius:10px 10px 0 0;color:#fff6db;font-size:12px;padding:3px 10px;pointer-events:none}
+body .cj-question form.cj-choice button:not(.cj-back){flex:0 0 100%!important;font-size:clamp(14px,4.4cqw,19px)}
+body :is(#gTray,#hTray) button{height:100%;max-width:20cqw}
+body :is(#gTray,#hTray) button img{max-height:100%;object-fit:contain}
+body :is(#gName,#hName){min-width:0;overflow-wrap:anywhere}
+@media(max-height:520px){
+ body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet):has(.cj-fields){padding-block:7cqw;overflow:auto}
+}
+body .cj-question form.cj-choice{display:grid;grid-template-columns:minmax(0,1fr);max-height:96dvh;overflow-y:auto}
+body .cj-question form.cj-choice button{width:100%}
+body #panel .row:has(#f0){gap:min(1.6cqw,5px)}
+body #podSheet:has(.cj-fields){padding-inline:10.5cqw}
+body #podSheet .cj-fields{margin-inline:-1cqw}
+body #podSheet .cj-fields .quick button{white-space:normal;overflow-wrap:normal}
+body :is(#gControls,#hControls){max-width:100%;gap:4px}
+body :is(#gControls,#hControls) button{flex-shrink:0}
+body :is(#gTools,#hTools) :is(#hTake,#gTake){flex:none}
+/* Retain the native file picker and its keyboard access under the game's localized label. */
+body #bookSheet label:has(input[type=file]){
+ position:relative;display:grid;place-items:center;min-height:44px;overflow:hidden;
+ background:linear-gradient(#fffdf3,#f8dfb2);border:1px solid #c78f49;border-radius:22px;
+ box-shadow:inset 0 0 0 2px #fff5d8;font-weight:700;color:#58331c
+}
+body #bookSheet label:has(input[type=file]:focus-visible){outline:2px solid #306140;outline-offset:1px}
+body #bookSheet label input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+
+/* STEP 7-4B */
+body #panel :is(#buy,#sell){font-size:clamp(14px,4cqw,20px);padding:1.8cqw 3cqw!important}
+body #panel :is(#buy,#sell) span{display:block;font-size:clamp(11px,3.25cqw,16px);margin-top:.5cqw;line-height:1.3;word-break:keep-all}
+.cj-meaning{margin:0 0 2cqw;color:#893d42;font-size:clamp(13px,3.7cqw,17px);line-height:1.45;word-break:keep-all}
+body :is(#gControls,#hControls){gap:1cqw}
+body :is(#gControls,#hControls) button{
+ display:flex;align-items:center;justify-content:center;gap:.5cqw;border-radius:6cqw;
+ width:25cqw;font-size:4cqw;box-shadow:0 1px 4px #53270099,inset 0 0 0 1px #ffe8c1;
+ text-shadow:0 1px 2px #4b2c17
+}
+body :is(#gControls,#hControls) button span{font-size:clamp(11px,3.3cqw,16px);white-space:nowrap}
+body #loveGarden #gAccept,body #ourHouse #hAccept{background:linear-gradient(#719439,#206039)}
+body :is(#gTools,#hTools) :is(#gCancel,#hCancel,#gSave,#hSave){font-size:clamp(12px,3.55cqw,17px);padding-inline:2cqw!important}
+body :is(.gTile,.hTile).cj-placed img{filter:saturate(.3);opacity:.59}
+body :is(#loveGarden,#ourHouse) .cj-placed b{background:#634536;font-size:clamp(10px,2.85cqw,14px);max-width:100%;white-space:nowrap}
+body :is(#gPlace,#hPlace){font-size:clamp(12px,3.6cqw,17px);white-space:nowrap}
+body :is(#gInventory,#hInventory) .cj-placed:focus-visible{outline-offset:-3px}
+body :is(#gTitle,#hTitle){text-align:center;line-height:1.2;overflow-wrap:anywhere}
+body #loveGarden.editing #gHint{bottom:max(30%,182px)}
+body #ourHouse.editing #hHint{bottom:auto;height:auto;line-height:1.4;overflow-wrap:anywhere}
+body :is(#ourHouse,#loveGarden).editing :is(#gHint,#hHint){width:max-content;max-width:94%;text-align:center;white-space:normal;word-break:keep-all}
+body :is(#gTools,#hTools) .cj-unsaved{right:2%;bottom:auto;top:-1px;transform:translateY(-100%);font-size:11px}

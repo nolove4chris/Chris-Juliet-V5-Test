@@ -1,0 +1,65 @@
+#loveShop{position:absolute;inset:0;z-index:50;background:url(img/shop/boutique-interior.webp) center/100% 100%;text-align:center;font-size:4cqw;color:#582b19}
+#loveShop [hidden],#loveShop[hidden]{display:none}
+.lsLogo,.lsBar,.lsSheet,.lsMomo span,.lsSpot,.lsMoney{position:absolute;background:linear-gradient(#fffdf4,#ffedcb);border:1px solid #9d582b;box-shadow:inset 0 0 0 2px #fffdf4,inset 0 0 0 3px #d3a15a,0 4px 9px #501c1759;border-radius:6cqw}
+#loveShop .lsLogo{top:max(4%,env(safe-area-inset-top));left:12%;width:76%;padding:1.6cqw 0;background:linear-gradient(#a13051,#63142c);color:#fff4d7;font:italic bold 9cqw Georgia,serif;border-radius:10cqw;box-shadow:inset 0 0 0 2px #ffd893,0 4px 10px #52140488;text-shadow:0 2px 3px #45101e}
+.lsMoney,.lsMomo span{left:50%;transform:translateX(-50%);white-space:nowrap;padding:1.4cqw 4cqw;font-size:3.6cqw}
+.lsMoney{top:14%;color:#9e2745}
+.lsMomo{position:absolute;top:28.3%;left:33%;width:34%;height:13%}
+.lsMomo img{position:absolute;top:0;left:0;height:89%;object-fit:contain;clip-path:inset(0 0 41% 0)}
+.lsMomo span{bottom:104%}
+.lsGuest{position:absolute;left:42%;width:16%;transform:translateY(-100%);transition:top .72s linear;filter:drop-shadow(0 3px 2px #6b381788)}
+.lsSpot{top:45%;padding:2cqw 3cqw;font-size:3.6cqw}
+.lsSpot.left{left:4%}.lsSpot.right{right:4%}
+.lsBar,.lsRow,.lsTabs{display:flex;align-items:center;justify-content:space-evenly;gap:1cqw}
+.lsBar{bottom:max(3%,env(safe-area-inset-bottom));left:4%;width:92%;padding:1.8cqw;border-radius:12cqw}
+.lsBar button,.lsRow button,.lsTabs button,.wide{flex:1;padding:3.3cqw 0;border-radius:10cqw;font-weight:bold}
+#loveShop .wine,.lsTabs button[aria-pressed=true]{background:linear-gradient(#cb5267,#921536);box-shadow:inset 0 0 0 1px #f4b668,0 2px 4px #75291838;color:white}
+.lsCover{position:absolute;inset:0;background:#451c194f;backdrop-filter:blur(2px);display:grid;place-items:center}
+.lsSheet{position:relative;width:94%;padding:5cqw 3.5cqw;max-height:90%;display:flex;flex-direction:column;align-items:stretch;gap:2cqw;min-height:0}
+.lsSheet.list{height:89%}
+.lsHeading{font:bold 5.6cqw Georgia,serif;color:#85233d}
+.list .lsHeading{font:italic bold 8cqw Georgia,serif}
+.lsWallet{color:#ac2b46;font-size:3.6cqw}
+.lsX{position:absolute;right:2cqw;top:2cqw;width:10cqw;height:10cqw;font-size:7cqw;line-height:1}
+.lsTabs,.lsRow{background:#e2bc7836;border-radius:9cqw;padding:.6cqw}
+.lsTabs button{font-size:3.7cqw;padding:2.5cqw 0}
+.lsGrid{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding:1cqw;overscroll-behavior:contain;align-content:start;flex:1}
+.lsGrid button{border-radius:4cqw;background:linear-gradient(140deg,#fffefa,#fff2d3);border:1px solid #d8a458;box-shadow:0 2px 3px #7d371a26;padding:1.8cqw 0;font-size:3.85cqw}
+.lsGrid img{height:27cqw;object-fit:contain;margin-bottom:1cqw}
+.lsGrid p{grid-column:span 2}
+.lsSheet small{display:block;font-size:3.2cqw;color:#80583a}
+.lsGrid small{color:#ad3753;font-size:3.55cqw}
+.lsShow{background:radial-gradient(#fff,#fff5db);border:1px solid #e6c28e;border-radius:4cqw;padding:2cqw}
+.lsShow img{height:min(61cqw,37cqh);object-fit:contain}
+.lsSheet p{margin:1cqw 0;line-height:1.65}
+.lsSheet.talk{align-self:end;margin-bottom:5%;padding:6cqw 4cqw}
+.lsPortrait{position:absolute;bottom:99%;width:88%;height:48cqh;left:6%;object-fit:contain;object-position:bottom}
+.talk strong{font-size:5.4cqw;color:#a23149}
+.lsFx{position:absolute;inset:0;pointer-events:none}
+.lsFx i{position:absolute;color:#ffea99;text-shadow:0 0 4px #fff;font:700 2.9cqw Georgia;animation:lsShine 2.6s ease-in-out infinite}
+.lsFx.fall i{animation:lsFall 5s infinite;color:#ffa7be}
+.lsFx .leaf{width:6%;height:4%;border-radius:90% 0;background:#ed6818}
+.lsFx.rise i,.lsFx.bubble i,.lsFx.steam i{animation:lsUp 3.8s infinite;color:#b33f68}
+.lsFx.bubble i{width:5%;aspect-ratio:1;border-radius:50%;border:1px solid white}
+.lsFx.steam i{width:7%;height:17%;border-radius:50%;border-left:2px solid white;filter:blur(1px)}
+.lsFx.glow i,.lsFx.beam i{width:38%;aspect-ratio:1;background:radial-gradient(#fff8adbd,transparent 70%);margin:-19%}
+.lsFx.beam i{clip-path:polygon(0 50%,100% 0,100% 100%);background:#fff4ac88;margin-left:0}
+.lsFx.water i{width:11%;height:33%;border-radius:50%;background:linear-gradient(transparent,#fffaffb5,transparent);animation:lsFlow 1.65s infinite}
+@keyframes lsShine{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.95;transform:scale(1.1)}}
+@keyframes lsFlow{0%,100%{opacity:0}50%{opacity:.85}100%{transform:translateY(45%)}}
+@keyframes lsUp{0%,100%{opacity:0}35%{opacity:1}100%{transform:translate(2cqw,-6cqw)}}
+@keyframes lsFall{0%,100%{opacity:0}30%,65%{opacity:1}100%{transform:translate(4cqw,19cqw) rotate(245deg)}}
+#lawn .prop.lsHidden{visibility:hidden}
+#gPair.lsCouple{aspect-ratio:1}
+#gPair.lsCouple .gPose{background-size:contain;background-position:center}
+#loveGarden:not(.editing) .prop[data-shop],#ourHouse:not(.editing) .hProp[data-shop]{pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.lsFx{display:none}.lsGuest{transition:none}}
+@media(prefers-reduced-motion:no-preference){
+.gPose[data-boutique-fx="7"],.gPose[data-boutique-fx="0"]{animation:lsRock 4.2s ease-in-out infinite;transform-origin:50% 96%}
+@keyframes lsRock{0%,100%{rotate:-.85deg}50%{rotate:.85deg}}
+.lsFx.star i:first-child{animation:lsStar 5s infinite}
+@keyframes lsStar{0%,55%,100%{opacity:0}70%{opacity:1}95%{translate:-10cqw 4cqw;opacity:0}}
+.lsFx.glow i{animation-duration:1.65s}
+}
+.lsMomo img{filter:drop-shadow(0 0 2px #ffdd91) contrast(1.12)}
+#lawn .prop.lsFade{opacity:.32}

@@ -1,0 +1,73 @@
+#cjStatsOpen{position:absolute;z-index:5;left:3%;top:max(8.2%,calc(env(safe-area-inset-top) + 6.6%));width:clamp(38px,10cqw,52px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#c84861,#7d1238);border:2px solid #ffda78;box-shadow:0 0 0 1px #99491e,0 2px 4px #51311288,inset 0 0 0 1px #953912;color:#fff8dc;font-size:clamp(10px,2.8cqw,15px);font-weight:bold}
+#cjStatsOpen:before{content:'♛';position:absolute;left:0;width:100%;top:-41%;font-size:1.65em;color:#ffce42;text-shadow:0 1px 2px #6f2805}
+#cjStatsOpen[data-error]:after{content:'!';position:absolute;right:0;top:0;background:red;border-radius:50%;width:1.4em}
+.tourMap #cjStatsOpen{display:none}
+#cjStats{width:min(97vw,54dvh,490px);max-width:none;max-height:96dvh;overflow:auto;overscroll-behavior:contain;border:2px solid #eeb653;border-radius:5cqw;background:#fff5df;padding:0;color:#611c23;container-type:inline-size;box-shadow:0 12px 60px #33121aa8;scrollbar-width:none}
+#cjStats::backdrop{background:#3315299c;backdrop-filter:blur(4px)}
+#cjStats .frame{background:linear-gradient(110deg,#ffedcf,#fff9ef 45%,#ffe8c3);font:bold 4cqw system-ui;text-align:center;padding-bottom:2cqw}
+#cjStats .scene{position:relative;aspect-ratio:941/708;background:url(couple.png) top center/100% auto}
+#cjStats .scene>b{position:absolute;inset:5.2% 25% auto;height:13%;display:grid;place-items:center;background:linear-gradient(#9c1735,#7e0b2b);color:#fff2ce;font:bold 5.5cqw Georgia,serif;border-radius:22%;text-shadow:0 2px #58102c}
+#cjStats .x{position:absolute;right:0;top:0;width:12%;aspect-ratio:1;color:transparent}
+#cjStats .players{display:flex;gap:1%;padding:0 1%;position:relative}
+#cjStats .player{width:49.5%;display:flex;align-items:center;background:linear-gradient(#daeeff,#fff6df 55%);border:2px solid #ca8222;border-radius:6cqw;box-shadow:inset 0 0 0 2px #ffe79d,0 2px 2px #b5693266;min-height:23cqw}
+#cjStats .p1{background:linear-gradient(#ffdee8,#fff6df 55%)}
+#cjStats .medal{width:39%;aspect-ratio:190/224;position:relative;isolation:isolate;--tone:#154aaa}
+#cjStats .p1 .medal{--tone:#bd114f}
+#cjStats .medal:before{content:'';position:absolute;inset:0;background:url(atlas.png) 4.45% 20.8%/539% auto;clip-path:polygon(30% 18%,35% 3%,65% 3%,70% 18%,87% 28%,98% 47%,98% 84%,84% 96%,50% 100%,16% 96%,2% 82%,2% 46%,13% 29%);filter:var(--metal)}
+#cjStats .p1 .medal:before{background-position:61.5% 20.8%}
+#cjStats .tier0{--metal:sepia(.8) saturate(1.6) hue-rotate(-20deg) brightness(.85)}
+#cjStats .tier1{--metal:grayscale(.95) brightness(1.23)}
+#cjStats .tier2{--metal:saturate(1.18)}
+#cjStats .tier3{--metal:hue-rotate(150deg) brightness(1.25)}
+#cjStats .tier4{--metal:hue-rotate(255deg) saturate(1.3)}
+#cjStats .tier5{--metal:saturate(1.6) brightness(1.24) drop-shadow(0 0 3px gold)}
+#cjStats .medal b{position:absolute;inset:25% 12% 11%;background:radial-gradient(at top,color-mix(in srgb,var(--tone),white 30%),var(--tone) 60%,#421544);border-radius:50%;color:#fff9dc;font:bold 3.6cqw Georgia;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 2px #380a29}
+#cjStats .tier5 b{box-shadow:0 0 0 2px #ffe165,0 0 7px #fff392}
+#cjStats strong{font:700 6cqw/1 Georgia}
+#cjStats .info{width:58%;display:grid;gap:1.2cqw}
+#cjStats .nick{font:bold 4.9cqw/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#163c78}
+#cjStats .p1 .nick{color:#a71548}
+#cjStats small{font:bold 3cqw Georgia;white-space:nowrap}
+#cjStats .meter{display:block;height:3.1cqw;background:#eddbbf;box-shadow:inset 0 1px 3px #83472d70,0 0 0 1px #ffe18e;border:1px solid #a55a15;border-radius:3cqw;overflow:hidden}
+#cjStats .meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#dbfaff,#51bcfc 35%,#0875d5 75%,#164387)}
+#cjStats :is(.p1,.line) .meter:last-of-type i{background:linear-gradient(#ffeefa,#ff79b4 35%,#e62273 75%,#b5004b)}
+#cjStats .rom{margin:3cqw auto 2cqw;width:85%;border:3px double #ffdb78;border-radius:9cqw;background:linear-gradient(#c42053,#850c37);display:flex;align-items:center;justify-content:center;gap:3cqw;color:#fff6de;font-size:5.3cqw;box-shadow:0 1px 3px #723c22}
+#cjStats .rom b{color:#ffe087;font:bold 7cqw Georgia}
+#cjStats .gem{display:inline-block;width:9cqw;height:9cqw;flex:none;background:url(atlas.png) var(--pos,50%) 45.1%/512% auto;mix-blend-mode:multiply}
+#cjStats .g0{--pos:7.5%;mix-blend-mode:normal;clip-path:polygon(1% 32%,10% 17%,24% 10%,39% 10%,50% 18%,64% 10%,81% 10%,94% 22%,99% 38%,92% 56%,50% 95%,7% 57%)}
+#cjStats .g1{--pos:21.5%;background-size:568%;background-position:31.7% 44.4%}
+#cjStats .g2{background-size:540%;background-position:52.9% 44.4%}
+#cjStats .g3{background-size:530%;background-position:74% 44.4%}
+#cjStats .g4{background-size:525%;background-position:97.6% 44.4%}
+#cjStats .sheet{margin:0 2%;border:3px double #d69b47;background:#fff7e8;border-radius:5cqw;padding:1.2cqw 2cqw}
+#cjStats .line{display:grid;grid-template-columns:12% 19% 38% 19% 12%;align-items:center;min-height:12.5cqw}
+#cjStats .line+.line{border-top:1px solid #eacb9e}
+#cjStats .line b{font:bold 5.6cqw Georgia;color:#174486}
+#cjStats .line b:last-child{color:#a41944}
+#cjStats .stat{display:flex;gap:1.4cqw;align-items:center;justify-content:center;font-size:4.1cqw}
+#cjStats summary{padding:2.4cqw 0 1cqw;cursor:pointer;font-size:3.5cqw}
+#cjStats .daily>div{display:flex;justify-content:space-between;padding:1.5cqw 6cqw;font-size:3.6cqw}
+#cjStats .daily b{width:25%;color:#174486}
+#cjStats .daily b:last-child{color:#a41944}
+#cjStats .g1{clip-path:polygon(4% 0,98% 0,98% 100%,0 100%,0 67%,20% 52%)}
+#cjStats .g2{clip-path:polygon(0 0,100% 0,100% 80%,41% 100%,0 100%,15% 66%,0 59%)}
+#cjStats .g3{clip-path:polygon(50% 0,95% 17%,93% 66%,50% 100%,8% 66%,8% 18%)}
+#cjStats .g4{clip-path:circle(49%)}
+#cjStats .g0{background-position:7.9% 45.1%}
+#cjStats .gem{filter:contrast(1.15)}
+#cjStats .scene>b{inset:5% 25% auto;height:13.8%;background:linear-gradient(#a81c39,#800827);border-radius:25%}
+#cjStats .medal:before{clip-path:polygon(30% 19%,35% 4%,65% 4%,70% 19%,87% 30%,98% 47%,98% 84%,84% 96%,50% 100%,16% 96%,2% 82%,2% 46%,13% 30%)}
+#cjStats .daily .ranks{border-bottom:1px solid #e8ba80}
+#cjStats .daily .ranks b{width:45%}
+#cjStats .line .meter i{min-width:0}
+#cjStats .medal.tier5 strong{font-size:5cqw}
+#cjStats .info{min-width:0;grid-template-columns:minmax(0,1fr)}
+#cjStats .meter i{transition:width .2s}
+#cjStats .scene>b{inset:5.9% 26% auto;height:11.9%;border-radius:22%}
+#cjStats .daily .romRank{justify-content:center;gap:2cqw;color:#98234a}
+#cjStats .daily .romRank b{width:auto;color:inherit}
+#cjStats .x{position:sticky;float:right;z-index:2;top:1.1cqw;margin-right:1.4cqw;width:9.5cqw;aspect-ratio:1;background:url(couple.png) 98.4% 0.62%/1053% auto;border-radius:50%}
+#cjStats .g5{background:url(resist.webp) center/contain no-repeat}
+#cjStats .g6{background:url(agility.webp) center/contain no-repeat}
+#cjStats .line{min-height:11cqw}
+:lang(en) #cjStats .stat{font-size:3.7cqw}

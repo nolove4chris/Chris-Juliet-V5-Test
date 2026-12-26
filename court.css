@@ -1,0 +1,35 @@
+#court,#lawFloor,#lawShade{position:absolute;inset:0}
+#court{z-index:8;animation:appear .3s;background:#52353c;font-size:clamp(14px,3.75cqw,21px)}
+#lawFloor{background:url(img/courtroom.webp) center/100% 100%}
+#court .crest{background:linear-gradient(#825782,#512e5d);font-size:5.8cqw;box-shadow:inset 0 0 0 3px #784774,0 3px 6px #33233855}
+#lawMode{position:absolute;bottom:max(2%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#321d3aca;color:white;border-radius:2em;padding:1cqw 3cqw;font-size:3.2cqw}
+#judge,#bench,#party{position:absolute;transform:translate(-50%,-100%)}
+#party{width:26%;pointer-events:none}
+#party,#judge img{filter:drop-shadow(0 4px 2px #40231955)}
+#judge span,#bench span{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);background:#fff9e5;border-radius:2em;color:#502649;font-size:3.35cqw;padding:1cqw 2.4cqw;white-space:nowrap;border:1.4px solid #a96b36;box-shadow:0 2px 4px #52311a66;animation:float 2s infinite ease-in-out}
+#lawShade:not([hidden]){background:linear-gradient(#40223220,#2e1736bb);display:flex;align-items:end;justify-content:center;padding-bottom:max(2%,env(safe-area-inset-bottom))}
+#fileCard{background:linear-gradient(#fffdf5,#fff0da);width:95%;max-height:92%;overflow:auto;overscroll-behavior:contain;border:2px solid #bb8252;border-radius:6cqw;padding:5cqw;box-shadow:inset 0 0 0 3px ivory,inset 0 0 0 4px #ebc796,0 3px 14px #632a2455;animation:appear .2s;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#fileCard .strip,#fileCard .speaker{display:flex;align-items:center;gap:2.5cqw;margin-bottom:2cqw}
+#caseHeading{font-size:5cqw;color:#65365e;flex:1}
+#fileCard button,#trial{border-radius:5cqw;background:#f0dec8;color:#603448;min-height:11cqw;padding:1.8cqw 3cqw;font-weight:750}
+#fileCard .mainAct,#trial{background:linear-gradient(#8b5484,#583359);color:white}
+#fileCard .strip button{border-radius:50%;font-size:5cqw;width:11cqw}
+#fileCard .speaker img{width:35%;background:linear-gradient(#e4d6e8,#ffdbcb);border-radius:42% 42% 2cqw 2cqw}
+#fileCard small{display:block;font-size:max(12px,3.2cqw);color:#78503e;margin:1.7cqw 0}
+#fileCard .act{display:flex;gap:2cqw;margin:2.5cqw 0 0}
+#fileCard .act button{flex:1}
+#fileCard .statement{background:#fffdfa;border-radius:3cqw;border:1px solid #e5caa2;padding:2.5cqw;margin:2cqw 0;white-space:pre-wrap;user-select:text}
+#fileCard input[type=text],#fileCard textarea{display:block;width:100%;padding:2cqw;border:1px solid #d9b68c;border-radius:2cqw;resize:none;font:16px/1.5 system-ui;color:#492e3f;background:white;user-select:text;margin:1.5cqw 0}
+#fileCard input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#7d406e}
+#fileCard .seats{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+#fileCard .seats button{border-radius:3cqw;background:#f1dfef;color:#602957;line-height:1.65}
+#fileCard .seats button:disabled{background:#eee6d9;color:#746459}
+#fileCard .warning{color:#a12140}
+#fileCard .bar{background:#eddcc8;border-radius:1em;margin-bottom:2cqw}
+#fileCard .bar div{background:#a66891;height:1.5cqw;border-radius:1em}
+@media(prefers-reduced-motion:reduce){#court,#fileCard,#bench span,#judge span{animation:none}}
+#judge{width:16.6%;left:30%;top:61%}
+#bench{width:43%;height:20%;left:67%;top:50%}
+#bench span{bottom:84%}
+#judge span{bottom:97%}
+#court .dock button{font-size:3.65cqw}

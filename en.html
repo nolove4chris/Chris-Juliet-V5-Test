@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="language.js"></script><script src="profile.js"></script><title>Chris & Juliet · Cherry Blossom Village</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#ebd4bd;color:#512e22;font:600 15px system-ui;overflow:hidden}body:before{content:'';position:fixed;inset:-25px;background:center/cover url(img/maps/town.webp);filter:blur(19px) brightness(.82)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}button:active{filter:brightness(.9)}img{display:block;width:100%;pointer-events:none;user-select:none}main{width:min(100vw,62dvh);height:100dvh;position:relative;margin:auto;isolation:isolate;overflow:hidden;background:#fbeacb;box-shadow:0 0 50px #47311e55;container-type:size;user-select:none}
+#world{position:absolute;inset:0;background:url(img/maps/town.webp) center/100% 100%;transition:transform .45s,filter .45s}
+header{position:absolute;top:max(1.6%,env(safe-area-inset-top));width:100%;text-align:center;pointer-events:none}
+h1{font:italic bold 9cqw Georgia,serif;letter-spacing:-.055em;margin:0;color:#883834;text-shadow:0 2px white,0 0 5px white,0 0 14px #fff8eb,0 0 22px white}
+#hint{display:inline-block;background:#fff9e9f5;border-radius:20px;padding:5px 13px;margin-top:1cqh;font-size:3.15cqw;box-shadow:0 2px 6px #65421f35}
+.house{position:absolute;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #79452342);transition:filter .2s}
+.house span,#tag{position:absolute;left:50%;bottom:0;transform:translate(-50%,45%);background:linear-gradient(#fffef3,#ffe8c7);white-space:nowrap;font-size:3.4cqw;font-weight:800;padding:.65cqw 2.6cqw;border:1.5px solid #936035;box-shadow:inset 0 0 0 2px #fffcdf,0 2px 3px #75452650;border-radius:14px}
+.house.on{filter:drop-shadow(0 0 6px #ffe549) brightness(1.07)}.house.on span,#tag{background:#ad4560;color:white;box-shadow:0 1px 4px #74344755;border-color:#fff4dc}
+#hero{position:absolute;width:20%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 1px #45271535);transition:opacity .2s;z-index:3}#hero:before{content:'';position:absolute;bottom:0;left:32%;width:36%;height:9%;background:#70433347;border-radius:50%;z-index:-1}#tag{bottom:105%;font-size:2.9cqw;padding:2px 8px}
+nav{position:absolute;bottom:max(1.3%,env(safe-area-inset-bottom));left:3%;width:94%;display:flex;align-items:center;justify-content:space-evenly;padding:1.5cqw 1cqw;border-radius:7cqw;background:linear-gradient(#fffcf1,#fff0d5);border:1px solid #935728;box-shadow:0 4px 12px #60352055,inset 0 0 0 3px ivory,inset 0 0 0 4px #dab37b}
+nav button{font-size:3cqw;width:19%;border-radius:5cqw;padding:1cqw 0;line-height:1.1}nav img{height:8.7cqw;object-fit:contain;margin:0 auto .6cqw}nav .picked{background:#f5cbd0;color:#812945}
+#room{position:absolute;inset:0;background:#482e2680;display:grid;place-items:center;backdrop-filter:blur(5px);z-index:6;animation:appear .32s ease-out}#room[hidden]{display:none}
+@keyframes appear{from{opacity:0;transform:scale(.95)}}
+article{position:relative;width:89%;border-radius:25px;text-align:center;background:#fff9eb;padding:6cqw 4cqw;box-shadow:0 12px 32px #49281d50,inset 0 0 0 3px #fff,inset 0 0 0 5px #e1ba80}
+h2{margin:2px 0 4px;font:italic bold 7cqw Georgia,serif;color:#98425b}p{margin:6px 0 16px;font-size:3.6cqw}
+#scene{height:36cqh;position:relative;background:center/cover;border-radius:16px;overflow:hidden}#scene img{position:absolute;bottom:4%;left:50%;width:31%;transform:translateX(-50%);filter:drop-shadow(0 3px 2px #53251050)}#scene .item{width:40%;left:50%;bottom:42%}
+#exit{background:#ac425d;color:white;border-radius:24px;margin-top:17px;padding:12px 30px;font-size:4cqw;box-shadow:inset 0 0 0 2px #ebba86}#note{font-size:3cqw;margin:14px 0 0;color:#826651}
+</style><link rel="stylesheet" href="market.css">
+<link rel="stylesheet" href="post.css"><link rel="stylesheet" href="court.css"><link rel="stylesheet" href="tower.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="coupon.css"><link rel="stylesheet" href="bulletin.css"><link rel="stylesheet" href="garden.css"><link rel="stylesheet" href="house.css"><link rel="stylesheet" href="daylight.css"><link rel="stylesheet" href="boutique.css?v=22c"><link rel="stylesheet" href="settings.css"><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="ui73/skin.css"><link rel="stylesheet" href="ui74/art.css"><script src="ui74/art.js"></script><main><div id="world"><div id="hero"><span id="tag"></span><img id="figure" alt=""></div></div>
+<header><h1>Chris &amp; Juliet</h1><span id="dayCount" hidden></span><div id="hint" role="status">Tap a building to visit</div></header>
+<nav aria-label="Village menu"></nav><section id="room" hidden role="dialog" aria-modal="true"><article><h2></h2><p id="desc"></p><div id="scene"></div><div id="note"></div><button id="exit">Back to the village</button></article></section><section id="hall" hidden aria-label="Love Exchange">
+<div id="floor">
+<div class="crest">Love Exchange</div>
+<button id="board0" class="board"></button><button id="board1" class="board"></button>
+<button id="rina" aria-label="Talk to Rina"><img src="img/rina-map.webp" alt=""><span>Talk to Rina</span></button>
+<img id="guest" alt="">
+<div class="guide">Tap Rina or a price board</div>
+<div class="dock"><button id="leave">‹ Village</button><button id="talk">Talk to Rina</button><button id="records">History</button></div>
+<div id="demo"></div>
+</div>
+<div id="shade" hidden><div id="panel" role="dialog" aria-modal="true" aria-label="Exchange guide"></div></div>
+</section><section hidden id="post" aria-label="Heart Mail">
+<div id="postal">
+<div class="crest">Heart Mail</div>
+<button id="yui" aria-label="Talk to Yui"><img src="img/yui-map.webp" alt=""><span>Talk to Yui</span></button>
+<button id="box" aria-label="Open mailbox"><span>Mailbox <b></b></span></button>
+<img alt="" id="visitor">
+<div class="guide">Tap Yui or the mailbox</div>
+<div class="dock"><button id="postExit">‹ Village</button><button id="writeMail">Write a letter</button><button id="readMail">Inbox</button></div>
+<div id="postMode"></div>
+</div>
+<div hidden id="postShade"><section id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle"></section></div>
+</section><section id="court" hidden aria-label="Love Court">
+<div id="lawFloor"><div class="crest">Love Court</div>
+<button id="judge" aria-label="Talk to Judge Ren"><img alt="" src="img/judge-map.webp"><span>Talk to Ren</span></button>
+<button id="bench" aria-label="Open the bench"><span>Bench</span></button>
+<img id="party" alt="">
+<div class="guide" id="lawHint"></div>
+<div class="dock"><button id="lawExit">‹ Village</button><button id="trial">Hear a case</button><button id="past">Case files</button></div>
+<div id="lawMode"></div></div>
+<div hidden id="lawShade"><section id="fileCard" role="dialog" aria-modal="true" aria-labelledby="caseHeading"></section></div>
+</section><section id="tower" hidden aria-label="Love Capsule Tower">
+<div id="towerFloor"><div class="crest">Love Capsule</div>
+<button id="mio" aria-label="Talk to Mio"><img alt="" src="img/mio-map.webp"><span>Talk to Mio</span></button>
+<button id="dial" aria-label="Open the clock"><span>Capsules</span></button>
+<img id="traveller" alt="">
+<div class="guide" id="towerHint"></div>
+<div class="dock"><button id="towerExit">‹ Village</button><button id="startPod">New capsule</button><button id="seePods">Capsules</button></div>
+<div id="towerMode"></div></div>
+<div hidden id="towerShade"><section id="podSheet" role="dialog" aria-modal="true" aria-labelledby="podHeading"></section></div>
+</section><section id="library" hidden aria-label="Memory Library">
+<div id="libraryFloor"><div class="crest">Love History</div>
+<button id="shiori" aria-label="Talk to Shiori, the librarian"><img alt="" src="img/shiori-map.webp"><span>Talk to Shiori</span></button>
+<button id="bookcase" aria-label="Open bookshelf"><span>Our shelf</span></button>
+<img id="reader" alt="">
+<div class="guide">See Shiori to write or tap the shelf to read</div>
+<div class="dock"><button id="libraryExit">‹ Village</button><button id="newPage">New memory</button><button id="browse">Our shelf</button></div>
+<div id="libraryMode"></div></div>
+<div hidden id="libraryShade"><section id="bookSheet" role="dialog" aria-modal="true" aria-labelledby="bookHeading"></section></div>
+</section><section id="boutique" hidden aria-label="Coupons">
+<div id="boutiqueFloor"><div class="crest">Love Coupon</div>
+<button id="hana" aria-label="Talk to Coco, the shopkeeper"><img alt="" src="img/hana-map.webp"><span>Talk to Coco</span></button>
+<button id="cabinet" aria-label="Open display case"><span>My coupons</span></button>
+<img id="shopper" alt="">
+<div class="guide">See Coco to create or tap the case to redeem</div>
+<div class="dock"><button id="boutiqueExit">‹ Village</button><button id="newTicket">New coupon</button><button id="myTickets">My coupons</button></div>
+<div id="boutiqueMode"></div></div>
+<div hidden id="boutiqueShade"><section id="couponSheet" role="dialog" aria-modal="true" aria-labelledby="couponHeading"></section></div>
+</section><section id="bulletin" role="dialog" aria-modal="true" aria-label="Village Board" hidden>
+<div id="notices">
+<div class="noticeTitle"><strong>Village Board</strong><small id="viewer"></small></div>
+<div role="group" id="prices" aria-label="Both token prices · Go to the exchange"></div>
+<div id="updates"></div>
+<small class="noticeFoot">Tap a card to open it</small>
+</div>
+<button id="leaveBoard">‹ Back to village</button>
+</section><section id="loveGarden" aria-label="Love Garden" hidden>
+<div id="lawn"><div id="plantGrid"></div><div id="gardenItems"></div>
+<button id="gChris" class="gActor" aria-label="Select Chris"><img alt=""></button>
+<button id="gJuliet" class="gActor" aria-label="Select Juliet"><img alt=""></button>
+<div id="gControls" hidden><button id="gReject" aria-label="Cancel placement">×</button><button id="gAccept" aria-label="Confirm placement">✓</button></div>
+</div>
+<div id="gLogo">Love Garden<div><span id="gCaption"></span></div></div>
+<div id="gHint" role="status"></div>
+<div id="gBar" class="gPaper">
+<button id="gHome"><img alt="" src="img/icons/village.webp">Village</button>
+<button id="gWater"><img alt="" src="img/icons/garden.webp">Water</button>
+<button id="gEdit"><svg viewBox="0 0 64 58" aria-hidden="true"><g stroke="#764726" stroke-width="2" stroke-linejoin="round" fill="#d59149"><path d="M8 52L46 9l4 4L13 56Z"/><path fill="#bbbec3" d="M35 10L45 1l16 3-4 15-11 4Z"/><path d="M50 55L14 13l5-4 37 42Z"/><path d="M4 22L24 2l4 4L8 26Z"/><path d="M5 22l6 7m1-14l6 7m1-14l6 7m0-12l6 7" stroke-width="4"/></g></svg>Decorate</button>
+<button id="gBag"><img alt="" src="img/icons/bag.webp">Bag</button>
+</div>
+<div id="gTools" class="gPaper" hidden>
+<div class="gRow"><strong id="gName"></strong><button id="gFlip" aria-label="Flip">↻</button><button id="gTake">Put away</button></div>
+<div id="gTray"></div>
+<div class="gRow"><button id="gCancel">Cancel</button><button id="gSave" class="gRed">Save</button></div>
+</div>
+<div id="gModal" hidden><div id="gInventory" role="dialog" aria-label="Garden bag" aria-modal="true" class="gPaper">
+<div id="gRibbon">Garden bag</div><button id="gClose" aria-label="Close bag" class="gRed">×</button>
+<div id="gTabs"></div><div id="gStock"></div>
+<div class="gRow"><img id="gSample" alt=""><strong id="gTitle"></strong><button id="gPlace" class="gRed">Place</button></div>
+</div></div>
+</section><section id="ourHouse" aria-label="Our Home" hidden>
+<div id="homeFloor"><div id="roomGrid"></div><div id="homeItems"></div>
+<button id="hChris" class="hActor" aria-label="Select Chris"><img alt=""></button>
+<button id="hJuliet" class="hActor" aria-label="Select Juliet"><img alt=""></button>
+<div id="hControls" hidden><button id="hReject" aria-label="Cancel placement">×</button><button id="hAccept" aria-label="Confirm placement">✓</button></div>
+</div>
+<div id="hLogo">Our Home<div><span id="hCaption"></span></div></div>
+<div id="hHint" role="status"></div>
+<div id="hBar" class="hPaper">
+<button id="hVillage"><img alt="" src="img/icons/village.webp">Village</button>
+<button id="hPhoto"><img alt="" src="img/furniture/photo.webp">Frame</button>
+<button id="hEdit"><svg viewBox="0 0 64 58" aria-hidden="true"><g stroke="#764726" stroke-width="2" stroke-linejoin="round" fill="#d59149"><path d="M8 52L46 9l4 4L13 56Z"/><path fill="#bbbec3" d="M35 10L45 1l16 3-4 15-11 4Z"/><path d="M50 55L14 13l5-4 37 42Z"/><path d="M4 22L24 2l4 4L8 26Z"/><path d="M5 22l6 7m1-14l6 7m1-14l6 7m0-12l6 7" stroke-width="4"/></g></svg>Decorate</button>
+<button id="hBag"><img alt="" src="img/icons/bag.webp">Bag</button>
+</div>
+<div id="hTools" class="hPaper" hidden>
+<div class="hRow"><strong id="hName"></strong><button id="hFlip" aria-label="Flip">↻</button><button id="hTake">Put away</button></div>
+<div id="hTray"></div>
+<div class="hRow"><button id="hCancel">Cancel</button><button id="hSave" class="hRed">Save</button></div>
+</div>
+<div id="hModal" hidden><div id="hInventory" role="dialog" aria-label="Home bag" aria-modal="true" class="hPaper">
+<div id="hRibbon">Home bag</div><button id="hClose" aria-label="Close bag" class="hRed">×</button>
+<div id="hTabs"></div><div id="hStock"></div>
+<div class="hRow"><img id="hSample" alt=""><strong id="hTitle"></strong><button id="hPlace" class="hRed">Place</button></div>
+</div></div>
+<div id="photoBox" hidden><section class="hPaper" role="dialog" aria-label="Our photo frame" aria-modal="true">
+<strong>Our photo frame</strong><button id="photoClose" aria-label="Close frame" class="hRed">×</button>
+<img alt="Photo preview" id="photoView" src="img/furniture/photo.webp">
+<small id="photoNote">Photos stay in this browser.</small>
+<input type="file" accept="image/*" id="photoPick" hidden>
+<div class="hRow"><button id="photoChange">Choose photo</button><button id="photoPut" class="hRed">Place frame</button></div>
+<button id="photoReset">Restore original picture</button>
+</section></div></section></main>
+<script>
+const $=s=>document.querySelector(s),world=$('#world'),hero=$('#hero'),fig=$('#figure'),tag=$('#tag'),hint=$('#hint'),room=$('#room'),scene=$('#scene'),nav=$('nav'),url=k=>'img/'+k+'.webp'
+const places=[
+['exchange','Exchange',12.7,27.5,24,'Love Exchange','trade','Your charts and trade history'],
+['court','Court',18.5,80,30,'Love Court','court','A court where both sides get a say'],
+['clock','Clock Tower',87.5,27.5,23,'Love Capsule','capsule','Letters to open in the future'],
+['post','Post Office',12.5,46,25,'Heart Mail','mail','Your private mailbox'],
+['library','Library',46.5,40,26,'Love History','history','Shared memories and photos'],
+['cottage','Our Home',84,45,31,'Our Home','village','Your home by the sea'],
+['shop','Shop',14,62,30,'Love Boutique','gift','Decor for the village and home'],
+['extra/report-board','Board',74.6,61.5,13.5,'Village Board','report','Updates and token prices'],
+['garden-gate','Garden',50,27,33,'Love Garden','garden','A cherry garden to grow together'],
+['extra/coupon','Coupons',81,80,28,'Love Coupon','coupon','Coupons for each other']]
+const points=[[12.7,32.5],[18.5,85.5],[87.5,33.5],[12.5,52],[46.5,45],[82,50],[17,66.5],[74.6,66.5],[50,31],[80,85.5],[50,62],[29,50],[66,50],[31,31],[66,31],[29,39],[64,39],[50,69],[49,85],[33,60],[63,60],[23,34],[71,35],[30,55],[67,55],[34,68],[62,68],[38,85],[60,85],[35,44],[58,44]]
+const links=[[0,21,13,8,14,22,2],[13,21,15,29,4,30,16,22,14],[3,11,29,4,30,12,5],[11,23,19,10,20,24,12],[6,25,19],[7,26,20],[10,17,18],[1,27,18,28,9],[25,17,26],[25,27],[26,28]]
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*.56,a[1]-b[1])
+function path(start,end){
+ let cost=points.map(()=>Infinity),prev=[],done=new Set;cost[start]=0
+ while(done.size<points.length){
+ let u=cost.reduce((best,v,i)=>!done.has(i)&&(best<0||v<cost[best])?i:best,-1)
+ if(u<0||!Number.isFinite(cost[u]))return null
+ if(u===end)break;done.add(u)
+ for(let line of links){let j=line.indexOf(u);if(j<0)continue
+ for(let v of [line[j-1],line[j+1]])if(v!=null){let c=cost[u]+dist(points[u],points[v]);if(c<cost[v]){cost[v]=c;prev[v]=u}}}}
+ let a=[];for(let v=end;v!==start;v=prev[v])a.unshift(v);return a
+}
+let who='chris',at=10,pos=[...points[10]],route=[],goal=-1,last=0,phase=0,wait=0,active=false
+const sprites={}
+for(let c of ['chris','juliet'])for(let f of ['idle','joy','wave','blink',...['left','right','front','back'].flatMap(d=>[1,2,3,4].map(i=>d+i))]){let im=new Image;im.src=url(c+'/'+f);sprites[c+f]=im}
+function draw(f){let src=sprites[who+f].src;if(fig.src!==src)fig.src=src;hero.style.left=pos[0]+'%';hero.style.top=pos[1]+'%';tag.textContent=couple.byId[who];tag.hidden=active}
+const buildings=places.map(([file,label,x,y,w],i)=>{
+ let b=document.createElement('button');b.className='house';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%';b.innerHTML='<img alt="" src="'+url(file.includes('/')?file:'build/'+file)+'"><span>'+label+'</span>';b.onclick=()=>go(i);world.append(b);return b})
+function select(i){buildings.forEach((b,j)=>b.classList.toggle('on',i===j))}
+let boardAction=null
+function go(i,shortcut=null){if(!room.hidden||world.inert||wait||!places[i])return;let next=path(at,i===10?18:i);if(!next)return
+ boardAction=shortcut;select(i);goal=i;active=true
+ let first=route[0];route=next
+ if(dist(pos,points[at])>.01&&(first===undefined||route[0]!==first))route.unshift(at)
+ hint.textContent='On the way · '+places[i][1]+'…';last=performance.now();draw('idle')}
+function tick(ms){
+ const dt=Math.max(0,Math.min(55,ms-last));last=ms
+ if(active&&!wait){
+ phase+=dt
+ if(route.length){let dest=points[route[0]],dx=dest[0]-pos[0],dy=dest[1]-pos[1],d=dist(dest,pos),step=dt*.026
+ if(d<=step){pos=[...dest];at=route.shift()}else pos=[pos[0]+dx*step/d,pos[1]+dy*step/d]
+ let dir=Math.abs(dx)*.56>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'front':'back')
+ villageAudio.step(13);draw(dir+(1+Math.floor(phase/119)%4))}
+ else{draw(goal===10?'front2':'back2');hint.textContent='Arriving · '+places[goal][1]+'…';hero.style.opacity=0;hero.style.translate=goal===10?'0 2cqh':'0 -2.5cqh';wait=setTimeout(enter,280)}
+ }else if(!active&&room.hidden)draw(ms%4400<145?'blink':'idle')
+ requestAnimationFrame(tick)
+}
+function enter(){let p=places[goal],shortcut=boardAction;boardAction=null;wait=0;active=false;if(goal===10){adventureMap.open();return}if(goal===6){world.inert=nav.inert=true;loveShop.open();return}if(goal===5){world.inert=nav.inert=true;homeRoom.open();return}if(goal===8){world.inert=nav.inert=true;gardenRoom.open();return}if(goal===7){world.inert=nav.inert=true;bulletinRoom.open();return}if(goal===9){world.inert=nav.inert=true;couponRoom.open(shortcut);return}if(goal>=0&&goal<=4){world.inert=nav.inert=true;[market,courtRoom,towerRoom,postOffice,libraryRoom][goal].open(shortcut);return}room.hidden=false;world.inert=true;nav.inert=true;$('h2').textContent=p[5];$('#desc').textContent=p[7]
+ let special=goal===5||goal===8
+ scene.style.backgroundImage=special?'url('+url(goal===5?'maps/home':'maps/garden')+')':'radial-gradient(ellipse,#fffaf0,#f5dfc7)'
+ scene.innerHTML=(special?'':'<img class="item" alt="" src="'+url('icons/'+p[6])+'">')+'<img alt="" src="'+url(who+'/wave')+'">'
+ $('#note').textContent=p[1]+' arrived';$('#exit').focus()}
+function reset(home){boardAction=null;clearTimeout(wait);wait=0;active=false;route=[];select(-1);room.hidden=true;world.inert=false;nav.inert=false;hero.style.opacity=1;hero.style.translate='none'
+ if(home){at=10;pos=[...points[10]]}else if(dist(pos,points[at])>.01){pos=[...points[at]]}draw('idle');hint.textContent='Tap a building to visit'}
+$('#exit').onclick=()=>{reset(false);buildings[goal].focus({preventScroll:true})}
+function backInGame(){return !$('#loveShop').hidden?loveShop.back():!$('#ourHouse').hidden?homeRoom.back():!$('#loveGarden').hidden?gardenRoom.back():!$('#bulletin').hidden?bulletinRoom.back():!$('#boutique').hidden?couponRoom.back():!$('#library').hidden?libraryRoom.back():!$('#tower').hidden?towerRoom.back():!$('#court').hidden?courtRoom.back():!$('#post').hidden?postOffice.back():$('#hall').hidden?reset(false):market.back()}
+function menu(){nav.replaceChildren();for(let [file,label,fn] of [['chris/idle',couple.names[0],()=>change('chris')],['juliet/idle',couple.names[1],()=>change('juliet')],['icons/village','Plaza',()=>reset(true)],['icons/trade','Exchange',()=>go(0)],['icons/garden','Garden',()=>go(8)]]){
+ let b=document.createElement('button');b.innerHTML='<img alt="" src="'+url(file)+'">'+label;if(file.endsWith('/idle')){b.title=label;b.classList.add('navActor')}b.onclick=fn;if(file.startsWith(who))b.classList.add('picked');nav.append(b)}}
+function change(c){who=c;globalThis.cjGrowth?.login();try{localStorage.setItem('cj.v5.welcome.1',c)}catch{}menu();draw('idle');postOffice.refresh()}
+menu();draw('idle');requestAnimationFrame(tick)
+</script><script src="en/market.js"></script><script src="en/post.js"></script><script src="en/court.js"></script><script src="en/tower.js"></script><script src="en/library.js"></script><script src="en/coupon.js"></script><script src="en/bulletin.js"></script><script src="en/boutique.js"></script><script src="garden-effects.js"></script><script src="en/garden-duo.js"></script><script src="en/garden.js"></script><script src="en/house.js"></script><script src="en/daylight.js"></script><script src="sound.js"></script><script src="settings.js"></script><script src="welcome.js"></script><script src="tour.js"></script><script src="navigation.js"></script><link rel="stylesheet" href="status/style.css?v=105"><script src="status/engine.js?v=105"></script><link rel="stylesheet" href="status/fx.css"><script src="status/celebrate.js?v=111"></script><script src="status/growth.js?v=105"></script><link rel="stylesheet" href="adventure/map.css"><script src="adventure/journey.js?v=114"></script><script src="adventure/map.js?v=101"></script><link rel="stylesheet" href="desert/style.css"><script src="desert/layout.js"></script><script src="desert/routes.js"></script><script src="desert/walk.js"></script><script src="desert/view.js"></script><link rel="stylesheet" href="field/style.css?v=119"><script src="field/chunks.js?v=100"></script><script src="field/density.js?v=100"></script><script src="field/nav8.js?v=100"></script><script src="field/path8.js?v=100"></script><script src="field/minimap.js?v=100"></script><script src="field/keep.js?v=105"></script><script src="field/return.js?v=100"></script><script src="field/cascade.js?v=100"></script><script src="field/water8.js?v=100"></script><script src="field/ferry.js?v=100"></script><script src="field/life8.js?v=100"></script><script src="field/light99.js?v=100"></script><script src="field/gear.js?v=114"></script><link rel="stylesheet" href="field/arts/hero.css?v=120b"><script src="field/arts/hero.js?v=120b"></script><script src="field/battle.js?v=120"></script><link rel="stylesheet" href="field/story/style.css?v=115"><script src="field/story/frames.js?v=115"></script><script src="field/story/script.js?v=119"></script><script src="field/story/player.js?v=120"></script><script src="field/view.js?v=114"></script></html>

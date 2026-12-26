@@ -1,0 +1,24 @@
+#hanaTour{position:absolute;inset:0;z-index:300;pointer-events:none;color:#522e22;font-weight:750}
+#hanaTour [hidden],#hanaTour[hidden],.tourMap #hint,.tourMap #dayCount{display:none!important}
+#hanaTour button{pointer-events:auto}
+.qBar{position:absolute;inset:max(env(safe-area-inset-top),7.9%) 2.5% auto;display:flex;align-items:center;justify-content:center;gap:1.5cqw;font-size:3.25cqw}
+.tourMap .qBar{right:14%}
+#hanaTour .qBar button{display:flex;align-items:center;justify-content:center;min-height:9cqw;border-radius:6cqw;padding:1.3cqw 3cqw;background:linear-gradient(#fffefa,#ffedc9);box-shadow:0 2px 5px #59251755,inset 0 0 0 2px #fff9eb;border:1.5px solid #b77d35}
+#hanaTour .qBar .qSkip{color:#fff5d9;background:#87304b;box-shadow:0 2px 6px #61202b52;white-space:nowrap;border-color:#ffd682}
+.qTitle img{width:6cqw;height:6cqw;object-fit:contain;margin-right:1.2cqw}
+.qNpc{position:absolute;width:17%;translate:-50% -100%;filter:drop-shadow(1px 3px 2px #5525194d);transition:left .11s linear,top .11s linear}
+.qTrail img{position:absolute;width:2.1%;translate:-50% -50%;filter:drop-shadow(0 0 2px #fff)}
+.qPaper{position:absolute;inset:68% 1% 1%;background:url(img/tour/dialogue.webp) center/100% 100%;pointer-events:auto;animation:appear .28s}
+.qFace{position:absolute;left:-6%;width:46%;bottom:0;filter:drop-shadow(0 2px 4px #47231735)}
+.qPaper strong,.qPaper button{position:absolute;display:grid;place-items:center;color:#fff8dc;text-shadow:0 1px 2px #522;background:center/100% 100% no-repeat}
+.qPaper strong{top:-11%;left:48%;width:35%;height:27%;background-image:url(img/tour/nameplate.webp);font-size:4.5cqw}
+.qPaper div{position:absolute;inset:14% 5% 38% 36%;display:grid;place-items:center;text-align:center;font-size:3.65cqw;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}
+.qPaper button{left:37%;width:55%;bottom:9%;height:28%;font-size:3.8cqw;background-image:url(img/tour/action.webp)}
+.qTarget{outline:2px solid #ffdf71!important;outline-offset:2px;border-radius:2cqw;box-shadow:0 0 12px #fff59a,inset 0 0 9px #ffdf60}
+.house.qTarget{outline:none!important;box-shadow:none;filter:drop-shadow(0 0 6px gold) drop-shadow(0 0 2px #fff);z-index:2}
+.qTarget:after{content:'';position:absolute;right:-1cqw;bottom:-3cqw;width:8cqw;height:9cqw;pointer-events:none;background:url(img/tour/touch.webp) center/contain no-repeat;animation:qPoint .95s ease-in-out infinite;z-index:4}
+#box.qTarget:after{content:none}
+@keyframes qPoint{50%{translate:0 -1.5cqw}}
+@media(prefers-reduced-motion:reduce){.qTarget:after,.qPaper{animation:none}}
+#gBar .qTarget,.dock .qTarget{position:relative}
+.qPaper div{overflow:auto}.qBar{top:max(8.8%,calc(env(safe-area-inset-top) + 7%))}.tourMap .qBar{top:max(8.4%,calc(env(safe-area-inset-top) + 6.6%))}

@@ -1,0 +1,107 @@
+.sunLayer{position:absolute;inset:0;pointer-events:none}
+:root{--ambient:transparent;--twilight:transparent;--sunWash:transparent;--tone:none;--dusk:0;--light:0;--moon:0;--outside:brightness(.82);--water:#c8f9ff}
+:root[data-sky=morning]{--ambient:#ffeaa322;--twilight:#ffd68d66;--sunWash:#ffedb459;--tone:sepia(.09) brightness(1.05);--outside:sepia(.12) brightness(.9)}
+:root[data-sky=sunset]{--ambient:#ae462743;--twilight:#ff7922ab;--sunWash:#ff932789;--tone:sepia(.32) saturate(1.24) brightness(.92);--outside:sepia(.4) brightness(.72);--light:.48;--water:#fff4ba}
+:root[data-sky=night]{--ambient:#101a5896;--twilight:#15145ed9;--sunWash:#7029822b;--tone:brightness(.65) saturate(.88) hue-rotate(8deg);--outside:brightness(.44);--dusk:1;--light:1;--moon:1}
+:root[data-sky=late]{--ambient:#0b144fb8;--twilight:#070c3be8;--sunWash:#4961c322;--tone:brightness(.49) saturate(.77) hue-rotate(14deg);--outside:brightness(.29);--dusk:1;--light:1;--moon:1}
+body:before{filter:blur(19px) var(--outside)}
+#world[inert] .sunLayer *,#world[inert] .sunLayer{animation-play-state:paused}
+.horizon{background:linear-gradient(180deg,var(--twilight),var(--ambient) 22%),radial-gradient(ellipse at 15% 11%,var(--sunWash),transparent 58%)}
+#world .horizon{z-index:-1}
+#world{isolation:isolate}
+#lawn .horizon{z-index:-1}
+[data-sky=sunset] .horizon{background:linear-gradient(178deg,#853066b5,#ff744ace 7%,#ffbe5c99 13%,transparent 27%),linear-gradient(125deg,#ffbc3480,#bd452837 46%,#661d6355)}
+[data-sky=morning] .horizon{background:linear-gradient(115deg,#fff5be70,transparent 49%),linear-gradient(150deg,transparent 17%,#fff3c235 21%,transparent 25%,#fff5c328 29%,transparent 36%)}
+.skyStars{position:absolute;inset:0 0 90%;opacity:var(--dusk)}
+#lawn .skyStars{bottom:84%}
+.skyStars i,.gardenAir i{position:absolute;display:block;background:#fffee5;width:.65cqw;aspect-ratio:1;border-radius:100%;box-shadow:0 0 1cqw .25cqw #ffffcc99;animation:skyBlink 3.4s alternate infinite}
+.skyStars i:nth-child(3n){width:.37cqw}
+@keyframes skyBlink{to{opacity:.26;scale:.62}}
+.orb{position:absolute;top:5.9%;left:16%;width:5.2cqw;aspect-ratio:1;border-radius:100%;background:radial-gradient(circle at 40% 30%,#fffef1,#ffefa9);box-shadow:0 0 3cqw #fff2ae,0 0 8cqw #ffefaf9c;opacity:var(--moon)}
+#lawn .orb{top:10%;left:21%}
+[data-sky=sunset] .orb{opacity:.94;top:7%;background:#fffacd;box-shadow:0 0 4cqw 2cqw #ffdf7e}
+[data-sky=sunset] #lawn .orb{top:12%}
+[data-sky=late] .orb{background:none;box-shadow:-1.2cqw .5cqw #fff7cd;transform:rotate(-22deg)}
+.house>img,#lawn .prop>img,#lawn .gBlades{filter:var(--tone)}
+[data-sky=night] :is(#hero>img,.gActor>img,.gPose),[data-sky=late] :is(#hero>img,.gActor>img,.gPose){filter:brightness(.91) drop-shadow(0 0 1cqw #fff3bc88)}
+.warmGlass{opacity:var(--light)}
+.warmGlass i,.townLight i{position:absolute;transform:translate(-50%,-50%);width:6%;height:13%;border-radius:48% 48% 12% 12%;background:#fff3ae;box-shadow:0 0 .7cqw .35cqw #ffb12c,0 0 2cqw 1cqw #ffb12c80;opacity:.87;animation:skyWarm 3.7s alternate infinite}
+@keyframes skyWarm{to{opacity:.68}}
+[data-sky=late] .warmGlass i:not(.afterHours){display:none}
+.townLight{inset:auto;width:3.3%;transform:translate(-50%,-100%);opacity:var(--light)}
+.townLight svg{width:100%;display:block}
+.townLight i{top:28%;left:50%;width:46%;height:17%}
+.townRiver svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;fill:none}
+.dFlow,.dRipple{stroke:var(--water);stroke-width:1.65;stroke-dasharray:6 31 2 58;stroke-linecap:round;opacity:.45;animation:townWater 3.5s linear infinite}
+.dRipple{stroke-width:1.35;stroke-dasharray:9 19 4 13;animation:townWave 3.1s linear infinite}
+.dFoam{fill:#fffdea;animation:townGlint 2.5s ease-in-out infinite}
+@keyframes townWater{to{stroke-dashoffset:-194}}
+@keyframes townWave{0%{opacity:0}45%{opacity:.69}100%{transform:translate(-8px,17px);opacity:0}}
+@keyframes townGlint{0%,100%{opacity:0;transform:scale(.35)}42%{opacity:1;transform:scale(1.05)}}
+.gardenAir{z-index:8500;opacity:var(--dusk)}
+.gardenAir i{width:.82cqw;background:#ffffb5;box-shadow:0 0 .85cqw .4cqw #eafa69,0 0 2cqw 1cqw #edff5570;animation:skyFly 6s ease-in-out infinite}
+.gardenAir i:nth-child(2n){animation-direction:reverse}
+@keyframes skyFly{0%,100%{opacity:.06}28%{opacity:1;transform:translate(-3cqw,-4cqw)}67%{opacity:.55;transform:translate(4cqw,-7cqw)}}
+[data-sky=morning] .gardenAir{opacity:.8}
+[data-sky=morning] .gardenAir i{background:white;box-shadow:0 0 1cqw #fff;width:.63cqw;animation-name:skyBlink}
+.sunWing{display:none;inset:43% auto auto 24%;z-index:8410;animation:skyFlutter 13s ease-in-out infinite}
+[data-sky=morning] .sunWing{display:flex}
+.sunWing b{width:1.9cqw;height:2.4cqw;border-radius:15% 90%;background:#ffe398;border:1px solid #a16746;transform-origin:right bottom;animation:skyWing .26s alternate infinite}
+.sunWing b+b{scale:-1 1;translate:-200% 0}
+@keyframes skyFlutter{30%{transform:translate(23cqw,9cqw) rotate(17deg)}68%{transform:translate(14cqw,-4cqw) rotate(-23deg)}}
+@keyframes skyWing{to{transform:scaleX(.4)}}
+#lawn .prop:is([data-kind=fountain],[data-kind=pond])::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--dusk);background:radial-gradient(ellipse 47% 22% at 50% 80%,#acffffa6,transparent),radial-gradient(ellipse 32% 49% at 50% 51%,#91eaff88,transparent);animation:skyPool 3s ease-in-out infinite alternate}
+#lawn .prop[data-kind=pond]::after{background:radial-gradient(ellipse 27% 8% at 53% 61%,#fffeeec9,transparent),radial-gradient(ellipse 39% 24% at 54% 64%,#b4dfff80,transparent)}
+@keyframes skyPool{to{filter:brightness(1.35)}}
+#loveGarden.editing :is(.gardenAir,.sunWing){display:none}
+#loveGarden.editing #lawn .prop[data-kind]::after{display:none}
+:root:is([data-sky=night],[data-sky=late]) #loveGarden :is(.gFalling,.gPetal){filter:drop-shadow(0 0 .65cqw #fff)}
+:root:is([data-sky=night],[data-sky=late]) .gButterfly{display:none}
+.roomTint{background:linear-gradient(115deg,var(--sunWash),transparent 70%);opacity:.85}
+[data-sky=night] .roomTint{background:radial-gradient(ellipse at 65% 56%,#ffbe4022,#66254366 56%,#101546cc)}
+[data-sky=late] .roomTint{background:radial-gradient(ellipse at 65% 56%,#fa8f4530,#222059a8 62%,#090e44ce)}
+[data-sky=sunset] .roomTint{background:linear-gradient(125deg,#ff974799,#ff962935 64%,#90245466)}
+.roomSky{inset:17% 43% 60% 5%;clip-path:polygon(5% 30%,87% 13%,92% 40%,89% 65%,4% 94%);background:linear-gradient(var(--twilight),var(--ambient))}
+.roomSky .skyStars{bottom:8%}
+.roomSky .orb{width:4cqw;top:31%;left:56%}
+[data-sky=sunset] .roomSky .orb{top:40%}
+#homeFloor[data-mood=night] :is(.roomSky,.roomTint){opacity:0}
+:root:is([data-sky=late],[data-sky=night]) #homeFloor:not([data-mood=night]) .hProp[data-kind=lamp]::after{scale:1.8}
+#homeFloor:not([data-mood=night]) :is(.hProp>img,.hScene>img,.hActor>img){filter:var(--roomFilter,none)}
+[data-sky=late]{--roomFilter:brightness(.77) saturate(.84)}
+[data-sky=night]{--roomFilter:brightness(.95) sepia(.12)}
+[data-sky=sunset]{--roomFilter:sepia(.22) saturate(1.13)}
+.skyButton{position:absolute;z-index:5;right:3.2%;top:max(8.2%,calc(env(safe-area-inset-top) + 6.6%));width:clamp(36px,9.5cqw,52px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#7f3840;background:linear-gradient(#fffef5,#ffe6bf);border:1px solid #b57539;box-shadow:0 2px 5px #46283650,inset 0 0 0 2px #fff9eb}
+.skyButton svg,.sample svg{width:66%;height:auto;display:block;margin:auto}
+.skyButton.manual:after{content:'';position:absolute;right:0;top:0;width:2cqw;aspect-ratio:1;border-radius:50%;background:#ac3953;border:1px solid #fff7e2}
+.editing>.skyButton,#world[inert] .skyButton{display:none}
+#skyMenu{position:fixed;margin:auto;width:min(89vw,52dvh,420px);max-height:92dvh;padding:20px;color:#623a31;border:1px solid #ba7c46;background:linear-gradient(#fffdf5,#ffedd6);border-radius:25px;box-shadow:0 14px 60px #26133855,inset 0 0 0 3px ivory,inset 0 0 0 4px #edc990;text-align:center}
+#skyMenu::backdrop{background:#22132b59;backdrop-filter:blur(3px)}
+.skyTop{display:flex;justify-content:space-between;align-items:center;font-size:21px;color:#902e4c}
+.skyTop button{width:34px;height:34px;background:#953554;color:white;border-radius:50%;font-size:24px;line-height:1}
+.skyNow{text-align:left;font-size:14px;color:#936452;margin:4px 0 15px}
+.skyChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skyChoices button{padding:12px 0;border-radius:16px;border:1px solid #e0bb90;background:#fffaf1;display:grid;gap:4px;justify-items:center}
+.skyChoices button[aria-pressed=true]{border:2px solid #ae3c58;background:#fce0df;color:#922d4b;padding:11px 0}
+#skyMenu small{font-size:12px;display:block}
+#skyMenu>small{margin-top:15px}
+.sample{width:40px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#f5dab2;color:#a7494d}
+.sample.morning{background:radial-gradient(circle at 47% 66%,#fff 19%,transparent 21%),linear-gradient(#79d8fd,#ffe598)}
+.sample.day{background:radial-gradient(circle at 62% 38%,#fffab4 18%,transparent 21%),linear-gradient(#3aa3fa,#cfefff)}
+.sample.sunset{background:radial-gradient(circle at 50% 75%,#fff3af 20%,transparent 22%),linear-gradient(#b24a8a,#ff9a54)}
+.sample.night,.sample.late{background:radial-gradient(circle at 60% 38%,#fff9c0 18%,transparent 20%),linear-gradient(#24316a,#7065ad)}
+.sample.late{background:radial-gradient(circle at 70% 30%,#171644 19%,transparent 20%),radial-gradient(circle at 60% 38%,#fff4b9 19%,transparent 20%),#171644}
+@media(prefers-reduced-motion:reduce){.sunLayer *,.sunLayer,#lawn .prop[data-kind]::after{animation:none!important}}
+#world[inert] .townRiver,.editing .gardenAir{display:none}
+@media(prefers-reduced-motion:reduce){.riverPetal,.dFlow,.dRipple{display:none}}
+#skyMenu .languages{margin-top:14px;border-top:1px solid #e0bb90;padding-top:12px;font-size:14px}
+#skyMenu .languages[hidden]{display:none}
+#skyMenu{overflow-y:auto}
+html:lang(en) nav button{font-size:2.8cqw}
+html:lang(en) .house span{font-size:3.1cqw;padding-inline:2cqw}
+html:not(:lang(ko)) .dock button{font-size:3.05cqw;line-height:1.15;min-width:0;white-space:normal}
+html:not(:lang(ko)) :is(.guide,#hint){max-width:94%;text-align:center}
+html:lang(en) :is(#gBar,#hBar) button{font-size:3.25cqw}
+html:not(:lang(ko)) :is(.lsGrid,.lsTabs,.lsRow) button{overflow-wrap:anywhere;line-height:1.2}
+html:not(:lang(ko)) .lsGrid button{font-size:clamp(11px,3cqw,16px)}
+html:lang(en) .skyChoices button small{font-size:11px!important}

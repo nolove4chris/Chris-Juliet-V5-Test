@@ -1,0 +1,174 @@
+:root,dialog[data-skin=sakura]{
+ --art-ink:#563125;--art-accent:#9a2445;
+ --art-field:url(sakura/field.webp);
+ --art-calendar:url(sakura/calendar.webp);
+ --art-saved:url(sakura/saved.webp);
+ --art-draft:url(sakura/draft.webp);
+ --art-unlocked:url(sakura/unlocked.webp);
+ --art-attention:url(sakura/attention.webp);
+ --art-waiting:url(sakura/waiting.webp);
+ --art-unread:url(sakura/unread.webp);
+}
+#post,#boutique,dialog[data-skin=rose]{
+ --art-ink:#733841;--art-accent:#ac3258;
+ --art-field:url(rose/field.webp);
+ --art-calendar:url(rose/calendar.webp);
+ --art-saved:url(rose/saved.webp);
+ --art-draft:url(rose/draft.webp);
+ --art-unlocked:url(rose/unlocked.webp);
+ --art-attention:url(rose/attention.webp);
+ --art-waiting:url(rose/waiting.webp);
+ --art-unread:url(rose/unread.webp);
+}
+#tower,dialog[data-skin=moon]{
+ --art-ink:#fff4da;--art-accent:#284393;
+ --art-field:url(moon/field.webp);
+ --art-calendar:url(moon/calendar.webp);
+ --art-saved:url(moon/saved.webp);
+ --art-draft:url(moon/draft.webp);
+ --art-unlocked:url(moon/unlocked.webp);
+ --art-attention:url(moon/attention.webp);
+ --art-waiting:url(moon/waiting.webp);
+ --art-unread:url(moon/unread.webp);
+}
+#loveGarden,#ourHouse,#library,#loveShop,dialog[data-skin=garden]{
+ --art-ink:#244632;--art-accent:#266243;
+ --art-field:url(garden/field.webp);
+ --art-calendar:url(garden/calendar.webp);
+ --art-saved:url(garden/saved.webp);
+ --art-draft:url(garden/draft.webp);
+ --art-unlocked:url(garden/unlocked.webp);
+ --art-attention:url(garden/attention.webp);
+ --art-waiting:url(garden/waiting.webp);
+ --art-unread:url(garden/unread.webp);
+}
+/* Keep the original form controls, length limits, validation and draft hooks. */
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet,#settingsBook,#welcome) :is(input:not([type=file],[type=checkbox],[type=radio]),textarea){
+ box-sizing:border-box;min-width:0;max-width:100%;color:var(--art-ink)!important;background:none!important;box-shadow:none!important;
+ border:0 solid transparent!important;border-image:var(--art-field) 0 105 fill / 0 min(38px,14%) stretch!important;
+ min-height:44px;padding:8px min(40px,15%)!important;outline-offset:1px;caret-color:currentColor
+}
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet) textarea:not([hidden]){
+ border-image:var(--art-field) 40 110 40 110 fill / 19px 36px stretch!important;
+ min-height:96px;padding:18px 16px!important;line-height:1.55!important
+}
+body :is(#settingsBook,#welcome) .coupleLabel input,body #welcome .wNick input,body :is(#panel,#podSheet,#couponSheet,#bookSheet) input:is([type=date],[type=datetime-local]){
+ border-image-width:0 min(19px,12%)!important;padding-inline:min(18px,10%)!important;text-align:center
+}
+body :is(#settingsBook,#welcome) .coupleCard input[type=date]{font-size:clamp(12px,3.15cqw,16px);padding-inline:9px!important;border-image-width:0 12px!important}
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet) :is(input,textarea)::placeholder{color:var(--art-ink);opacity:.72}
+body :is(#panel,#letter,#fileCard,#bookSheet,#podSheet,#couponSheet) :is(input,textarea):focus-visible{outline:2px solid #c68839}
+input:is([type=date],[type=datetime-local]){cursor:pointer;appearance:none}
+input:is([type=date],[type=datetime-local])::-webkit-calendar-picker-indicator{display:none}
+#podSheet input:disabled{opacity:.57}
+body :is(#panel,#letter,#bookSheet,#podSheet,#fileCard,#couponSheet) .cj-empty{
+ display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:2cqw auto;line-height:1.5;overflow-wrap:anywhere;word-break:normal;text-wrap:balance
+}
+body :is(#panel,#letter,#bookSheet,#podSheet,#fileCard,#couponSheet) .cj-empty>img{
+ width:min(50%,156px);height:clamp(78px,18dvh,148px);object-fit:contain;display:block;margin:0 auto;flex:none;background:none;border-radius:0;filter:drop-shadow(0 3px 2px #44221924)
+}
+[data-medal=waiting],#podSheet .pod:not(.opened) span,#podCountdown{--mark:var(--art-waiting)}
+[data-medal=unlocked],#podSheet .pod.opened span{--mark:var(--art-unlocked)}
+[data-medal=unread],#letter .mailRow .fresh,#podSheet .pod.opened.newPod span{--mark:var(--art-unread)}
+[data-medal=saved],.cj-ok,#podSheet .success,.saveNote:not(.problem),#loveShop .done [role=status]{--mark:var(--art-saved)}
+[data-medal=attention],.cj-fail,.error,.warning,.saveNote.problem,.wError,#podSheet [role=alert],.date-error,.cj-question:is([data-kind=warning],[data-kind=danger]) strong{--mark:var(--art-attention)}
+.cj-question[data-kind=draft] strong,.cj-unsaved{--mark:var(--art-draft)}
+body :is([data-medal]:not([data-medal=""]),#podSheet .pod span,#podCountdown,#letter .mailRow .fresh,.cj-ok,#podSheet .success,.saveNote,#loveShop .done [role=status],.cj-fail,.error,.warning,.wError,#podSheet [role=alert],.date-error,.cj-question:is([data-kind=draft],[data-kind=warning],[data-kind=danger]) strong,.cj-unsaved):not(:empty)::before{
+ content:"";display:inline-block;vertical-align:middle;background:var(--mark) center/contain no-repeat!important;width:1.38em!important;height:1.38em!important;margin:-.12em .3em 0 0
+}
+body #updates small[data-medal]:before{font-size:.86em}
+.cj-date{position:fixed;inset:0;margin:auto;padding:0;width:min(96vw,404px);max-width:96vw;max-height:96dvh;background:none;border:none;color:var(--art-ink);overscroll-behavior:contain;overflow:auto;scrollbar-width:none;font:600 15px system-ui}
+.cj-date::backdrop{background:#210e26a8;backdrop-filter:blur(3px)}
+.date-paper{position:relative;border:0 solid transparent;border-image:var(--art-calendar) 96 0 55 0 fill / 73px 0 44px 0 stretch;padding:67px 7% 42px;text-align:center}
+.cj-date :is(button,select,input){font:inherit;min-width:0;min-height:38px;text-align:center}
+.cj-date :is(input,select){border-radius:10px;border:1px solid #bc8b45;background:#fff9ea;color:#56261f;padding:3px;font-size:16px;user-select:text}
+.cj-date :focus-visible{outline:2px solid #db9b48;outline-offset:1px}
+.cj-date :disabled{opacity:.32;cursor:default}
+.cj-date :is(.prev,.next){position:absolute;top:10px;width:44px;height:44px;font:bold 28px Georgia;color:white;text-shadow:0 1px 3px #361728}
+.cj-date .prev{left:6%}.cj-date .next{right:6%}
+.date-head,.date-actions,.date-paper label{display:flex;align-items:center;justify-content:center;gap:6px}
+.date-head input{width:86px}.date-head select{width:85px}
+.date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:9px 0 4px}
+.date-grid small{line-height:24px}
+.date-grid button{border-radius:50%;min-height:clamp(32px,5dvh,45px)}
+.date-grid [aria-current]{text-decoration:underline;text-underline-offset:3px}
+.date-grid [aria-pressed=true],.date-actions .apply{color:white;background:var(--art-accent);box-shadow:inset 0 0 0 2px #e6b764}
+.date-state{margin:6px 0;font-size:14px}
+.date-paper label,.date-error{font-size:13px;margin-block:5px}
+.date-actions{margin-top:10px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:3px}
+.date-actions button{border-radius:22px;background:#fffaee;color:#5b3028;border:1px solid #ca9c5d;font-size:clamp(11px,3.3vw,14px);min-height:42px}
+
+/* 7-5A — localized date controls, with the original frames */
+body :is(#settingsBook,#welcome,#podSheet,#couponSheet,#bookSheet) input[hidden]{display:none!important}
+body :is(#settingsBook,#welcome,#podSheet,#couponSheet,#bookSheet) button.date-trigger{
+ display:block;min-width:0;width:100%;min-height:44px;margin:3px 0 4px;
+ border:0 solid transparent!important;border-image:var(--art-field) 0 98 fill / 0 min(25px,10%) stretch!important;
+ padding:6px min(24px,10%)!important;background:none!important;color:var(--art-ink)!important;
+ font:650 clamp(13px,3.7cqw,17px)/1.25 system-ui;text-align:center;letter-spacing:0;
+ font-variant-numeric:tabular-nums;white-space:normal;word-break:keep-all
+}
+body :is(#settingsBook,#welcome) .coupleCard button.date-trigger{
+ font-size:clamp(12px,3.85cqw,16px);padding-inline:4px!important;
+ border-image-width:0 7px!important;white-space:nowrap;margin-block:1px
+}
+body :is(#settingsBook,#welcome) .coupleForm>.coupleLabel{grid-template-columns:41% 59%;gap:0}
+body :is(#settingsBook,#welcome) .coupleForm>.coupleLabel .date-trigger{padding-inline:8px!important;border-image-width:0 10px!important;font-size:clamp(12px,3.7cqw,16px)}
+body :is(#settingsBook,#welcome) .coupleCard input[type=text]{padding-inline:7px!important;border-image-width:0 12px!important}
+.clock-line{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;flex-wrap:wrap}
+.clock-line select{width:58px;padding:2px;font-variant-numeric:tabular-nums}
+button.date-trigger:focus-visible{outline:2px solid #cb8c37;outline-offset:1px}
+body #tower #podSheet:has(.quick){padding-block:8.5cqw 8cqw}
+body #tower #podSheet:has(.quick) .strip{margin-bottom:1cqw}
+body #tower #podSheet .cj-fields:has(.quick){scrollbar-width:thin;scrollbar-color:#c79b51 #24325c;line-height:1.3}
+body #tower #podSheet .cj-fields:has(.quick) :is(input,textarea,.date-trigger){margin:2px 0 4px}
+body #tower #podSheet .cj-fields:has(.quick) textarea{height:clamp(84px,16dvh,168px);min-height:84px;padding-block:13px!important}
+body #tower #podSheet .act.quick button:last-child{grid-column:1/-1}
+body #tower #podSheet .act.quick{gap:4px;margin:3px 0}
+body #tower #podSheet .act.quick button{position:relative;padding:4px 9px!important;line-height:1.1}
+body #tower #podSheet .act.quick button[aria-pressed=true]{
+ --skin-image:var(--cj-primary)!important;--skin-cut:var(--cj-primary-cut)!important;
+ color:#ffefb3!important;text-shadow:0 1px 2px #151637!important
+}
+body #tower #podSheet .act.quick button[aria-pressed=true]::before{content:'✓ ';color:#ffe297}
+#podSheet .pod-help{font-size:13px;color:#ffedc2;margin-top:4px}
+#podSheet .pod-help summary{cursor:pointer;padding:7px 0}
+body #tower #podSheet [role=alert]:empty{margin:0}
+body #tower #podSheet [role=alert]:not(:empty){color:#ffdfa8}
+@media(max-height:660px){
+ body #tower #podSheet:has(.quick){padding-block:8cqw}
+ body #tower #podSheet .cj-fields:has(.quick) textarea{height:84px}
+ body #tower #podSheet .cj-fields:has(.quick) label{font-size:13px}
+ body #tower #podSheet .act.quick{margin-top:2px}
+}
+
+body :is(#settingsBook,#welcome) .coupleForm>.coupleLabel{word-break:keep-all}
+@media(max-width:355px){
+ body :is(#settingsBook,#welcome) .coupleForm>.coupleLabel{grid-template-columns:100%;text-align:center}
+}
+
+/* 7-5B — preserve the paper textures and enamel controls. */
+.cj-date .date-head [hidden]{display:none!important}
+.cj-date .date-head select{width:90px}
+.cj-date .date-grid button:disabled{opacity:.42;text-decoration:line-through;text-decoration-thickness:1px;cursor:default}
+.cj-date .date-grid [aria-current=date]{text-decoration:none;position:relative}
+.date-grid [aria-current=date]::after{content:"";position:absolute;width:5px;height:5px;bottom:2px;left:50%;transform:translateX(-50%);background:currentColor;border-radius:50%}
+.cj-date .date-grid [aria-current=date][aria-pressed=false]{box-shadow:inset 0 0 0 1.5px #bf8c44}
+.cj-date .date-grid button:enabled:active{box-shadow:inset 0 0 0 2px #da9e39}
+.cj-date .date-state{font-weight:750;min-height:1.45em}
+.cj-date:has(.apply:disabled) .date-state{color:var(--art-ink);font-size:14px}
+#couponSheet .soon{color:#a03446;font-weight:800}
+body #boutique #couponSheet .act.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}
+body #boutique #couponSheet .act.tabs button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ padding:6px 1px!important;min-height:54px!important;font-size:clamp(12px,3.45cqw,17px);
+ border-image-width:0 3cqw!important;white-space:nowrap;line-height:1.2
+}
+.tab-count{min-width:1.8em;border-radius:2em;padding:1px .48em;background:#8a3445;color:#fff7e0;
+font:bold 12px/1.24 system-ui;text-shadow:none;font-variant-numeric:tabular-nums}
+[aria-pressed=true]>.tab-count{background:#fff3d1;color:#802840}
+body #letter .options.empty-options{display:grid;grid-template-columns:1fr;gap:5px}
+body #letter .options.empty-options button{width:100%}
+body #podSheet .cj-empty.message{background:transparent;color:inherit;border:none;padding:0 2cqw}
+body #bookSheet [data-medal=unread]{font-weight:750;color:#215c45}
+body #panel #list.cj-empty + .row button{width:100%;flex-basis:100%}
+body #couponSheet .cj-empty+ .act button,body #bookSheet .cj-empty+ .act button{flex-basis:100%}

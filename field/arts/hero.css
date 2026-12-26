@@ -1,0 +1,53 @@
+.r6 .duel.playingArt section{position:relative;overflow:hidden}
+.r6 .heroCinema{position:absolute;inset:0;display:grid;place-items:center;z-index:18;pointer-events:none;color:#fff8e7}
+.r6 .heroCinema,.r6 .artRibbon,.r6 .artLight{--hero:#76ddff;--deep:#102553}
+.r6 .juliet:is(.heroCinema,.artRibbon,.artLight){--hero:#ffc0e5;--deep:#571f54}
+.r6 .artPanel{position:relative;width:min(100cqw,177.77cqh);aspect-ratio:16/9;background:var(--deep);overflow:hidden;box-shadow:0 0 0 150vmax #100d1d}
+.r6 .artPanel[hidden]{display:none}
+.r6 .artFrame,.r6 .artPanel:after{position:absolute;inset:0;background-size:202% 202%;background-repeat:no-repeat}
+.r6 .artPanel:after{content:"";background:linear-gradient(#0b0b22cb,transparent 23%,transparent 66%,#0e0c20eb 98%);border-block:2px solid #ffdf98}
+.r6 .artName,.r6 .artWords{position:absolute;z-index:2;text-shadow:0 2px 5px #03071e,0 0 8px var(--deep);font-family:"Noto Serif CJK KR","Yu Mincho",serif}
+.r6 .artName{left:5%;top:6%;font-size:clamp(20px,min(4cqw,7.6cqh),54px);color:#ffdf9f;letter-spacing:.04em;border-bottom:1px solid #ffe6ac;padding:0 2% .13em 0}
+.r6 .artName:before{content:'✦ ';color:var(--hero)}
+.r6 .artWords{bottom:7%;inset-inline:3%;font-size:clamp(16px,min(3.3cqw,5.7cqh),42px);line-height:1.35;word-break:keep-all}
+.r6 .heroCinema .artSkip{position:absolute;pointer-events:auto;right:max(2%,var(--east,0px));top:max(2%,var(--north,0px));min-height:38px;background:#170f27d9;color:#ffe8af;border:1px solid #f9ce8f;box-shadow:none;border-radius:20px;font:600 clamp(12px,1.65cqw,16px) system-ui;padding:0 15px}
+.r6 .heroCinema:has(.artPanel[hidden]) .artSkip{top:auto;bottom:3%}
+.r6 .artRibbon{background:linear-gradient(110deg,var(--deep),#150f26 75%);position:absolute;inset:0 0 0;z-index:7;border-top:2px solid #ffda8a;color:#fff8d9;display:flex;justify-content:center;flex-direction:column;gap:.36em;align-items:start;padding-left:32%;text-align:left;font-size:clamp(12px,1.8cqw,18px)}
+.r6 .artSeal{font-size:1.28em;color:var(--hero)}
+.r6 .artQuote{max-width:78%;word-break:keep-all}
+.r6 .artEcho{position:absolute;inset:0 auto 0 0;width:30%;overflow:hidden;clip-path:polygon(0 0,100% 0,83% 100%,0 100%);opacity:1}
+.r6 .artEcho .artFrame{width:106%;height:auto;aspect-ratio:16/9;top:50%;transform:translateY(-50%)}
+.r6 .artLight{position:absolute;inset:0;visibility:hidden;pointer-events:none;color:var(--hero);z-index:3}
+.r6 .artLight>*{position:absolute;pointer-events:none}
+.r6 .artWeapon{top:55%;width:16%;aspect-ratio:1;background:center/contain no-repeat;transform-origin:23% 76%;translate:-23% -76%;filter:drop-shadow(0 0 .25em var(--hero))}
+.r6 .artWeapon.sword{background-image:url('../gear/sword.webp')}
+.r6 .artWeapon.bow{background-image:url('../gear/bow.webp');translate:-50% -50%;width:12%;transform-origin:50% 50%;rotate:30deg}
+.r6 .artWeapon.spear{background-image:url('../gear/spear.webp');width:25%;rotate:47deg;transform-origin:28% 72%;translate:-28% -72%}
+.r6 .artWeapon.fist{border-radius:50%;width:5%;translate:-50% -50%;box-shadow:0 0 12px 4px var(--hero);background:#ffffffbf}
+.r6 .artFloor{bottom:3%;left:12%;width:27%;height:10%;border:2px solid var(--hero);box-shadow:0 0 .7em var(--hero),inset 0 0 .6em var(--hero);border-radius:50%}
+.r6 .artTrace{top:54%;left:22%;width:54%;height:2px;background:#ffb6d5;box-shadow:0 0 8px #ff4796;rotate:-5deg}
+.r6 .juliet .artTrace{height:35%;top:31%;border:2px solid var(--hero);border-radius:50%;background:none;box-shadow:0 0 6px var(--hero)}
+.r6 .artBolt{color:white;font-size:clamp(21px,5cqw,49px);translate:-50% -50%;text-shadow:0 0 6px white,0 0 12px #ff4b9a,0 0 20px var(--hero);opacity:0}
+.r6 .chris .artBolt{height:4%;left:30%;top:54%;background:white;box-shadow:0 0 .4em .12em #68deff;border-radius:50%;translate:0 -50%}
+.r6 .artGuard{top:52%;left:65%;translate:-50% -50%;background:#1b7bdd87;border:3px solid #c2ffff;border-radius:48%;font-size:clamp(30px,7cqw,72px);color:#baffff;width:11%;box-shadow:0 0 14px #6defff,inset 0 0 12px #5de6ff}
+.r6 .artSpark{opacity:0;font-size:1.6em;color:white;text-shadow:0 0 .42em var(--hero)}
+.r6 .artNumber{font:1000 clamp(16px,3.7cqw,38px)/1 system-ui;translate:-50% 0;color:white;text-shadow:0 2px 3px #2b0d22,0 0 7px var(--deep);z-index:2}
+.r6 .artNumber.recovery{color:#8effb1}
+.r6 .artNumber.blocked{color:#abffff}
+.r6 .cineMenu .artGear{align-items:center;gap:1cqw}
+.r6 .artGear select{background:#281831;color:#ffefbe;border:1px solid #ddb375;border-radius:7px;padding:4px 12px;font:inherit}
+.r6 .cineMenu:has(.artGear){gap:1.6cqh}
+.r6 .cineMenu:has(.artGear) canvas{height:24cqh}
+.r6 .cineMenu:has(.artGear) .heatOptions button{font-size:clamp(10px,1.72cqw,16px);padding-inline:1cqw}
+
+.r6 .artThread{position:absolute;inset:70% 12% auto 42%;height:3px;background:linear-gradient(90deg,transparent,#ff8ec3,#fff,#ffa8c8,transparent);box-shadow:0 0 14px #f280ca;rotate:-11deg;animation:threadDraw .53s ease-out both}
+.r6 .juliet .artThread{inset:30% 15% auto 10%;rotate:0deg;height:auto;color:white;box-shadow:none;background:none;text-shadow:0 0 12px white,0 0 28px #f8a2ed;font-size:clamp(20px,4cqw,44px)}
+@keyframes threadDraw{0%{opacity:0;clip-path:inset(0 100% 0 0)}58%{opacity:1;clip-path:inset(-50% 0 -50% 0)}100%{opacity:.25}}
+.r6 .playingArt .fightArena .foePlan{z-index:2}
+.r6 .playingArt .artRibbon{pointer-events:auto}
+.r6 .artEcho{background:linear-gradient(45deg,#170e22,var(--deep))}
+@container (height < 440px){
+ .r6 .artRibbon{font-size:clamp(10px,1.75cqw,13px)}
+ .r6 .artQuote{max-width:70%}
+ .r6 .heroCinema .artSkip{min-height:34px}
+}

@@ -1,0 +1,111 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chris &amp; Juliet · V5.0 · 11-R9-12C</title>
+<link rel="stylesheet" href="field/style.css?v=119">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#21172a;color:#fff4df;font:600 15px system-ui,sans-serif}
+main{max-width:1740px;margin:auto;padding:clamp(12px,2.5vw,36px)}
+header,nav,.label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}header small{letter-spacing:.14em;color:#f7c782}h1{font:700 clamp(22px,3vw,36px) Georgia,system-ui;margin:6px 0}
+nav{margin:14px 0 18px}nav button,select,a{padding:10px 14px;background:#3e2a40;border:1px solid #855a52;border-radius:22px;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+nav button[aria-pressed=true]{background:#ffe5ad;color:#512c21;border-color:#ffc568}
+a{background:#12696a}article{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.label{margin:0 0 10px 5px;color:#ffd491;font-size:17px}figure{margin:0;min-width:0}figure+figure .label{color:#b5d6ff}
+figure .r6{position:relative;inset:auto;aspect-ratio:1.72;border-radius:18px;background:#382335}
+figure .r6 .duel{background:none;backdrop-filter:none;font-size:min(2.1cqw,17px)}
+figure .r6 .duel section{width:100%;max-height:100%;border-width:2px;border-radius:16px}
+figure .fightActions button{min-height:5.6cqw!important;padding:0 1.1cqw!important;min-width:0!important;border-width:1px!important}
+figure .fightActions{padding:1cqw!important;gap:1cqw!important}figure .fightArena{height:32.7cqw!important}
+figure .r6 .fightTop i{height:1cqw;margin-top:.35cqw}
+figure .r6 .fightTop{padding:1.2cqw 2%}
+figure .r6 .fightLog{min-height:2.3em;padding:0;border-width:1px}
+figure .r6 .foePlan{font-size:1.8cqw}
+footer{margin:18px 0;color:#dac9c7;font-size:14px}
+@media(max-width:1050px){article{grid-template-columns:1fr}main{max-width:890px}nav button,select,a{font-size:13px;padding:7px 10px}}
+#skills{margin:0;padding:10px;border:1px solid #785785;border-radius:15px;background:#34223e}
+#skills button{background:#573561;border-color:#966aa7;color:#fff}
+#skills button[aria-pressed=true]{background:#efd4ff;color:#431c52}
+#skills strong{padding:0 6px;color:#ffdda2}
+#moves{margin:10px 0}#moves button{padding:6px 10px;font-size:13px}
+nav button:disabled{cursor:wait}
+</style>
+<main><header><div><small>CHRIS &amp; JULIET　/　V5.0　·　113</small><h1></h1></div><div><select aria-label="Character"><option value="chris">Chris</option><option value="juliet">Juliet</option></select> <a></a></div></header>
+<nav></nav><nav id="skills"></nav><nav id="moves"></nav><article><figure><div class="label"></div><div class="r6"></div></figure><figure><div class="label"></div><div class="r6"></div></figure></article><footer></footer></main>
+<script src="status/engine.js?v=105"></script><script src="adventure/journey.js?v=111"></script><script src="field/gear.js?v=111"></script><link rel="stylesheet" href="field/arts/hero.css?v=120b"><script src="field/arts/hero.js?v=120b"></script><script src="field/battle.js?v=120"></script>
+<script>
+const locale=new URLSearchParams(location.search).get('lang')
+const lang=document.documentElement.lang=['en','ja'].includes(locale)?locale:'ko'
+const [title,day,night,go,note,...areas]={
+ ko:['사막 전투 모션','낮','밤','사막 입장','위 버튼으로 동작을 재생하세요. 피해 수치는 예시이며 저장 기록은 바뀌지 않아요.','황금빛 사막','드래곤의 유적','타락한 왕의 성','수정동굴','원한의 오아시스','붉은 협곡','여왕의 무덤','핏빛 강변'],
+ en:['Battle motions','Day','Night','Enter desert','Use the motion buttons above. Sample damage only. Your save stays unchanged.','Golden Desert','Dragon Ruins','Fallen King’s Castle','Crystal Cave','Oasis of Grudges','Red Canyon','Queen’s Tomb','Blood River'],
+ ja:['砂漠の戦闘モーション','昼','夜','砂漠へ','上のボタンで動作を確認できます。ダメージは表示例で、セーブデータは変わりません。','黄金の砂漠','竜の遺跡','堕王の城','水晶洞窟','怨念のオアシス','赤い峡谷','女王の墓','血の川']
+}[lang]
+const q=s=>document.querySelector(s)
+q('h1').textContent=title;q('a').textContent=go;q('footer').textContent=note
+const buttons=areas.map((name,i)=>{
+ const b=document.createElement('button')
+ b.textContent=name;b.onclick=()=>show(i);q('nav').append(b);return b
+})
+const gear=document.createElement('select')
+gear.setAttribute('aria-label','Armor')
+const [basic,dragon,gold,...labels]={
+ ko:'기본복|드래곤 갑옷|골든 아머|공격|화염구|폭풍|치유|피격|방어|자동 방어|회피 MISS',
+ en:'Default|Dragon|Gold|Attack|Fireball|Storm|Heal|Hit|Guard|Auto Guard|Dodge MISS',
+ ja:'普段着|竜の鎧|黄金の鎧|攻撃|火球|嵐|回復|被弾|防御|自動防御|回避 MISS'
+}[lang].split('|')
+;['plain','dragon','gold'].forEach((v,i)=>gear.add(new Option([basic,dragon,gold][i],v)))
+q('#moves').append(gear)
+;['attack','fire','storm','heal','hurt','guard','block','miss'].forEach((k,i)=>{
+ const b=document.createElement('button');b.textContent=labels[i];q('#moves').append(b)
+ b.onclick=async()=>{
+  const controls=document.querySelectorAll('nav button,select')
+  controls.forEach(el=>el.disabled=true);b.setAttribute('aria-pressed','true')
+  try{await Promise.all([...document.querySelectorAll('figure .r6')].map(host=>desertBattle.demo(host,k)))}
+  finally{controls.forEach(el=>el.disabled=false);b.removeAttribute('aria-pressed')}
+ }
+})
+const roster=[0,2,3,7,6,1,4,5]
+function skillsFor(index){
+ const row=q('#skills'),e=desertBattle.enemies[index]
+ row.replaceChildren()
+ const name=document.createElement('strong')
+ name.textContent=desertBattle.names()[index]
+ row.append(name)
+ const play=document.createElement('button')
+ play.textContent=['▶ 패턴 재생','▶ Play pattern','▶ パターン再生'][['ko','en','ja'].indexOf(lang)]
+ row.append(play)
+ const order=e.pattern.map((key,i)=>{
+  const b=document.createElement('button')
+  b.textContent=(i+1)+' · '+desertBattle.moveName(key)
+  row.append(b)
+  b.onclick=()=>run([i])
+  return b
+ })
+ async function run(indices){
+  const controls=document.querySelectorAll('nav button,select')
+  controls.forEach(el=>el.disabled=true)
+  try{
+   for(const i of indices){
+    order[i].setAttribute('aria-pressed','true')
+    await Promise.all([...document.querySelectorAll('figure .r6')].map(host=>desertBattle.showcase(host,e.pattern[i])))
+    order[i].removeAttribute('aria-pressed')
+   }
+  }finally{controls.forEach(el=>el.disabled=false)}
+ }
+ play.onclick=()=>run(order.map((_,i)=>i))
+}
+function show(i){
+ skillsFor(roster[i])
+ buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+ const id=q('select').value
+ q('a').href='field.html?lang='+lang+'&actor='+id
+ const zone=[12,0,2,8,7,3,4,5][i]
+ document.querySelectorAll('figure').forEach((fig,n)=>{
+  fig.querySelector('.label').textContent=(n?'☾　'+night:'☀　'+day)+'　·　'+areas[i]
+  const host=fig.querySelector('.r6')
+  host.replaceChildren();host.dataset.armor=gear.value
+  desertBattle.open(host,id,null,zone,roster[i],()=>!!n,true)
+ })
+ gear.onchange=q('select').onchange=()=>show(i)
+}
+show(0)
+</script></html>

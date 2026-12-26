@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chris &amp; Juliet · V5.0 v113 · 11-R9-13-2</title>
+<link rel="stylesheet" href="field/style.css?v=119">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#24182af5,#351827eb),url(field/arena/0-night.webp) center/cover fixed;color:#fff1d6;font:600 15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:3vw}header,nav,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}small{color:#ffc773;letter-spacing:.14em}h1{margin:3px 0;font-size:clamp(24px,4vw,39px)}
+select,a{background:#482d40;border:1px solid #946353;font:inherit;color:inherit;padding:8px 12px;border-radius:24px;text-decoration:none}a{background:#12696a}
+p{font-weight:400;color:#ebd3ce}aside{margin:22px 0;color:#96efe0}aside img{height:48px}
+article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr));gap:16px}
+article button{font:inherit;color:#502921;background:#fff0cf;border:2px solid #f3bf75;border-radius:18px;overflow:hidden;cursor:pointer;padding:0 0 12px;box-shadow:0 7px 20px #150b2077}
+article button:hover,article button:focus-visible{outline:3px solid #64d9cf;outline-offset:3px}
+figure{margin:0 0 9px;background-size:cover;background-position:center;position:relative;height:148px;display:grid;place-items:center}
+figure img{height:113px;width:90%;object-fit:contain;filter:drop-shadow(0 6px 4px #20102a55)}
+figure b{position:absolute;bottom:0;background:#33172de0;color:#fff7d7;width:100%;padding:5px}
+article span{display:flex;align-items:center;justify-content:center;gap:6px}span img{width:41px;height:41px;object-fit:contain}article strong{color:#00726e}article em{display:block;font-size:13px;font-style:normal;color:#885436;margin-top:6px}
+#stage{position:fixed;background:#28192d}#stage[hidden]{display:none}#stage .duel{background:none}
+</style>
+<main><header><div><small>CHRIS &amp; JULIET　·　V5.0　/　113</small><h1></h1></div>
+<nav><select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><select aria-label="Hero"><option value="chris"></option><option value="juliet"></option></select><select id="arms"></select><select id="suit"></select><a></a></nav></header>
+<p></p><aside></aside><article></article></main><div id="stage" class="r6" hidden></div>
+<script src="status/engine.js?v=105"></script><script src="adventure/journey.js?v=111"></script><script src="field/gear.js?v=111"></script><link rel="stylesheet" href="field/arts/hero.css?v=120b"><script src="field/arts/hero.js?v=120b"></script><script src="field/battle.js?v=120"></script>
+<script>
+const q=t=>document.querySelector(t),[language,actor]=document.querySelectorAll('select'),stage=q('#stage')
+const data=new Map(),practice={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
+const locales=['ko','en','ja'],param=new URLSearchParams(location.search).get('lang')
+language.value=locales.includes(param)?param:'ko'
+function paint(){
+ const id=actor.value,l=document.documentElement.lang=language.value,n=locales.indexOf(l)
+ const selectGear=(el,items,label)=>{
+  const old=el.value
+  el.setAttribute('aria-label',label[n])
+  el.replaceChildren(...items.map(t=>new Option(t?adventureGear.itemName(t):['맨손','Unarmed','素手'][n],t)))
+  if(items.includes(old))el.value=old
+ }
+ selectGear(q('#arms'),['',...journey.weapons(id)],['무기','Weapon','武器'])
+ selectGear(q('#suit'),['plain','dragon','gold'],['갑옷','Armor','防具'])
+ const [title,desc,go,c,j,have,fight,forced]=[
+ ['사막 전투 연습장','몬스터를 골라 전투하세요. 승리마다 물약 1개를 받고, 같은 종의 전용 아이템을 3회 연속 놓치면 다음 승리에 반드시 획득해요. 모든 기술은 연습용이며 연습 기록은 새로고침하면 사라져요.','사막 입장','크리스','줄리엣','보유','전투 시작','확정'],
+ ['Desert battle practice','Choose a foe. Every win gives one potion. Three misses against the same species guarantee its item on your next win against it. All skills are available here. Practice resets on reload.','Enter desert','Chris','Juliet','Owned','Fight','Guaranteed'],
+ ['砂漠の戦闘練習','相手を選んで戦おう。勝つたびに回復薬を1個獲得。同じ敵の専用アイテムが3回連続で出なければ、次の勝利で必ず入手できます。全スキルを試せます。練習記録は再読み込みで消えます。','砂漠へ','クリス','ジュリエット','所持','戦闘開始','確定']
+ ][n]
+ q('h1').textContent=title;q('p').textContent=desc;q('a').textContent=go;q('a').href='field.html?actor='+id+'&lang='+l
+ actor.options[0].textContent=c;actor.options[1].textContent=j
+ const s=journey.read(id,practice),a=journey.stats(id,practice)
+ q('aside').innerHTML='<img alt="" src="'+adventureGear.path(id,'plain')+'"> Lv.'+a.lv+'　XP '+(a.need?a.xp+'/'+a.need:'MAX')+'　·　'+adventureGear.itemName('potion')+' ×'+s.items.potion
+ q('article').replaceChildren()
+ desertBattle.enemies.forEach((e,i)=>{
+  const o=journey.loot[i],zone=[12,3,0,2,4,5,7,8][i],b=document.createElement('button')
+  b.innerHTML='<figure style="background-image:url('+desertBattle.arenaPath(zone,i===3||i===5)+')"><img alt="" src="desert/'+e.image+'.webp"><b>'+e.name[n]+'　·　XP +'+o.xp+'</b></figure><span><img alt="" src="field/gear/'+o.id+'.webp">'+o.names[l]+'</span><strong>MP +'+o.mp+'　·　'+(s.dry[i]===3?forced:o.rate+'%')+'</strong><em>'+have+' ×'+s.items[o.id]+'　|　'+fight+' →</em>'
+  b.onclick=async()=>{
+   const x=journey.read(id,practice);x.hp=x.max;x.mp=x.maxMp;x.learned=['fire','heal','slash','storm']
+   x.weapon=q('#arms').value||null;x.armor=q('#suit').value
+   if(x.weapon)x.items[x.weapon]=1
+   if(x.armor!=='plain')x.items[x.armor]=1
+   practice.setItem(journey.key(id),JSON.stringify(x))
+   stage.hidden=false;q('main').inert=true
+   await desertBattle.open(stage,id,()=>{stage.hidden=true;q('main').inert=false;paint()},zone,i,()=>i===3||i===5,false,practice)
+  }
+  q('article').append(b)
+ })
+}
+language.onchange=actor.onchange=paint;paint()
+</script></html>

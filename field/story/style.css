@@ -1,0 +1,20 @@
+.r6 .bossPrompt{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);z-index:4}
+.r6 .cinema,.r6 .cineMenu{position:absolute;inset:0;z-index:120;color:#fff5e5;background:radial-gradient(ellipse at top,#45243e,#120f20 85%);text-align:center}
+.r6 .cinema canvas{width:100%;height:100%;object-fit:contain;cursor:default}
+.r6 .cineText{position:absolute;bottom:max(3%,var(--south));left:7%;right:7%;padding:1.5cqh 3%;border:1px solid #f9d694;box-shadow:inset 0 0 0 4px #2b1936,inset 0 0 0 5px #ab8350,0 5px 20px #100b21aa;background:linear-gradient(110deg,#27162cf5,#15152af5);border-radius:14px;font-size:clamp(15px,3.5cqh,25px);text-align:left}
+.r6 .cineText b,.r6 .cineMenu header{color:#ffda96;letter-spacing:.06em}
+.r6 .cineText p{margin:.4em 0;font-weight:500;line-height:1.4}
+.r6 .cineText footer,.r6 .cineMenu nav{display:flex;justify-content:center;gap:1.5cqw}
+.r6 .cineText footer{justify-content:flex-end}
+.r6 .bossPrompt,.r6 .cineText button,.r6 .cineMenu button{background:#301b35;color:#ffe3b3;border:1px solid #daa769;box-shadow:inset 0 0 0 3px #522e43;font-size:clamp(13px,3cqh,20px);padding:0 1.8cqw;cursor:pointer;min-height:clamp(35px,9cqh,50px)}
+.r6 .cineText button:last-child,.r6 .cineMenu button.chosen,.r6 .cineMenu button:hover{background:#ffe2a6;color:#341831;box-shadow:none}
+.r6 .cineMenu{display:flex;flex-direction:column;justify-content:center;gap:4cqh;padding:0 5%;background:linear-gradient(#120f20ac,#120f20fa),url('09_Princess_Chris.webp') top left/200% auto}
+.r6 .cineMenu header{font-size:clamp(18px,5cqh,40px)}
+.r6 .cineMenu article{display:flex;gap:1.5cqw;justify-content:center}
+.r6 .cineMenu article button{display:block;width:23%;padding:0 0 2cqh;border-radius:12px;overflow:hidden;white-space:pre-line;line-height:1.5}
+.r6 .cineMenu canvas{height:29cqh;object-fit:cover;margin-bottom:2cqh;cursor:pointer}
+.r6 .cineMenu small{font-size:clamp(11px,2.8cqh,17px)}
+.r6 .fightArena[data-story] img+img{width:39%;height:74%;object-fit:contain;object-position:center bottom;animation:none;transform-origin:50% 95%;filter:drop-shadow(0 6px 3px #33102966)}
+.r6 .fightArena:is([data-story="2"],[data-story="4"],[data-story="5"]) img+img{animation:spiritFloat 2s ease-in-out infinite alternate}
+@keyframes spiritFloat{from{translate:0 -1%}to{translate:0 -7%}}
+@media(prefers-reduced-motion:reduce){.r6 .fightArena[data-story] img+img{animation:none}}

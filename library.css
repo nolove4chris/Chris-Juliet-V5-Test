@@ -1,0 +1,47 @@
+#library,#libraryFloor,#libraryShade{position:absolute;inset:0}
+#library{z-index:8;animation:appear .3s;background:#52353c;font-size:clamp(14px,3.75cqw,21px)}
+#libraryFloor{background:url(img/library.webp) center/100% 100%}
+#library .crest{background:linear-gradient(#407557,#163f36);font-size:5.8cqw;box-shadow:inset 0 0 0 3px #478260,0 3px 6px #33233855}
+#libraryMode{position:absolute;bottom:max(2%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#103842db;color:white;border-radius:2em;padding:1cqw 3cqw;font-size:3.2cqw}
+#shiori,#bookcase,#reader{position:absolute;transform:translate(-50%,-100%)}
+#reader{width:26%;pointer-events:none}
+#reader,#shiori img{filter:drop-shadow(0 4px 2px #40231955)}
+#shiori span,#bookcase span{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);background:#fff9e5;border-radius:2em;color:#502649;font-size:3.35cqw;padding:1cqw 2.4cqw;white-space:nowrap;border:1.4px solid #a96b36;box-shadow:0 2px 4px #52311a66;animation:float 2s infinite ease-in-out}
+#libraryShade:not([hidden]){background:linear-gradient(#40223220,#2e1736bb);display:flex;align-items:end;justify-content:center;padding-bottom:max(2%,env(safe-area-inset-bottom))}
+#bookSheet{background:linear-gradient(#fffdf5,#fff0da);width:95%;max-height:92%;overflow:auto;overscroll-behavior:contain;border:2px solid #bb8252;border-radius:6cqw;padding:5cqw;box-shadow:inset 0 0 0 3px ivory,inset 0 0 0 4px #ebc796,0 3px 14px #632a2455;animation:appear .2s;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#bookSheet .strip,#bookSheet .speaker{display:flex;align-items:center;gap:2.5cqw;margin-bottom:2cqw}
+#bookHeading{font-size:5cqw;color:#1b565b;flex:1}
+#bookSheet button,#newPage{border-radius:5cqw;background:#f0dec8;color:#603448;min-height:11cqw;padding:1.8cqw 3cqw;font-weight:750}
+#bookSheet .mainAct,#newPage{background:linear-gradient(#458361,#174937);color:white}
+#bookSheet .strip button{border-radius:50%;font-size:5cqw;width:11cqw}
+#bookSheet .speaker img{width:35%;background:linear-gradient(#d8efea,#ffdbcb);border-radius:42% 42% 2cqw 2cqw}
+#bookSheet small{display:block;font-size:max(12px,3.2cqw);color:#78503e;margin:1.7cqw 0}
+#bookSheet .act{display:flex;gap:2cqw;margin:2.5cqw 0 0}
+#bookSheet .act button{flex:1}
+#library .guide{background:#113842e8}
+#library .dock button{font-size:3.5cqw;padding-inline:1cqw}
+#library .dock button{font-size:3.55cqw;padding-inline:1cqw}
+#library .guide{background:#153e32e8}
+#bookSheet .page{display:flex;text-align:left;align-items:center;gap:3cqw;width:100%;border-radius:3cqw;margin:3cqw 0 0;padding:3cqw;background:#fffdf6;box-shadow:0 2px 6px #56351e19;border-left:1.6cqw solid #ac485e}
+#bookSheet .juliet{border-color:#537d60}
+#bookSheet .page img{width:20cqw;height:23cqw;object-fit:cover;border-radius:2cqw}
+#bookSheet .page .icon{object-fit:contain;width:14cqw}
+#bookSheet .page div{flex:1;min-width:0}
+#bookSheet .excerpt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#774530;font-weight:500}
+#bookSheet .story{padding:3cqw;background:#fffdf6;border-radius:2.5cqw;margin:2cqw 0;white-space:pre-wrap;user-select:text;line-height:1.75;font-weight:500}
+#bookSheet .photo{max-height:43cqh;object-fit:contain;border-radius:2.5cqw;background:#f4e6d4;margin:2cqw 0}
+#bookSheet label{display:block;margin:2cqw 0}
+#bookSheet input,#bookSheet textarea{display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;border:1px solid #ccb68b;padding:2cqw;border-radius:2cqw;background:#fffefa;font:16px/1.45 system-ui;color:#443220;user-select:text;resize:none}
+#bookSheet .mini{display:flex;gap:1.8cqw;align-items:center;flex-wrap:wrap;margin:1.5cqw 0}
+#bookSheet .mini button,#bookSheet .remove{font-size:max(13px,3.3cqw);min-height:8.8cqw;padding:1cqw 3cqw}
+#bookSheet .reply{margin-left:6cqw;border-left:2px solid #c09766;padding-left:3cqw}
+#bookSheet .comment{border-top:1px dashed #c59e79;margin-top:3cqw;padding-top:2cqw}
+#bookSheet .like,#bookSheet .danger{background:#ac405d;color:white}
+#bookSheet .error{color:#992b40}
+#bookSheet .empty{text-align:center;margin:5cqw 0}
+#bookSheet .empty img{width:24%;margin:0 auto 2cqw}
+@media(prefers-reduced-motion:reduce){#library,#bookSheet,#shiori span,#bookcase span{animation:none}}
+#shiori{width:18%;left:29%;top:60%}
+#shiori span{bottom:96%}
+#bookcase{width:43%;height:30%;left:74%;top:50%}
+#bookcase span{bottom:85%}
