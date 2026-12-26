@@ -200,10 +200,7 @@
 .r6 .hasPulse .fightLog{font:600 clamp(10px,3cqh,15px)/1.2 system-ui;min-height:min(7.5cqh,48px);padding:1px;max-height:10cqh;overflow:auto}
 .r6 .hasPulse .fightActions{padding:1.25cqh 1%;gap:5px}
 .r6 .hasPulse .fightActions button{min-height:44px;padding:0 7px;font-size:clamp(11px,1.85cqw,16px)}
-.r6 .passionRow{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:1%;padding:0 1% 4px;background:linear-gradient(#3a1d2b,#281a29);min-height:clamp(48px,10cqh,58px);font:700 clamp(11px,1.9cqw,17px)/1.15 system-ui;color:#ffde93}
-.r6 .passionRow:empty{min-height:0;padding:0}
-@container (orientation:portrait){.r6 .hasPulse:has(.passionRow:empty) .fightArena{height:min(calc(42cqh + max(48px,10cqh)),calc(30cqw + 48px),323px)}}
-.r6 .passionRow .superButton{background:linear-gradient(#b03965,#841233,#511337);box-shadow:inset 0 0 0 2px #692441,inset 0 0 0 3px #ffde95,0 0 7px #ffbc6055;border:1px solid #ffdc88;color:#fff1b4;min-height:44px;line-height:1.2;padding:3px 9px;border-radius:12px;font:inherit;user-select:none;-webkit-touch-callout:none}
+.r6 .commandMenu .superButton,.r6 .commandMenu .charged{background:linear-gradient(#b03965,#841233,#511337);box-shadow:inset 0 0 0 2px #692441,inset 0 0 0 3px #ffde95,0 0 7px #ffbc6055;border:1px solid #ffdc88;color:#fff1b4;min-height:44px;line-height:1.2;padding:3px 9px;border-radius:12px;font:inherit;user-select:none;-webkit-touch-callout:none}
 .r6 .fightArena[data-lit] img:first-child{filter:drop-shadow(0 0 3px white) drop-shadow(0 0 10px #46cfff)}
 .r6 .fightArena[data-lit=juliet] img:first-child{filter:drop-shadow(0 0 4px white) drop-shadow(0 0 10px #ff75c2)}
 .r6 .heroAura,.r6 .bossAura{position:absolute;pointer-events:none;left:25%;top:54%;transform:translate(-50%,-50%);color:#fff5ba;text-shadow:0 0 6px gold;font-size:1.6em;white-space:nowrap}
@@ -268,14 +265,6 @@
   grid-row:3;min-height:0;height:clamp(30px,8.5cqh,44px);max-height:none;
   box-sizing:border-box;padding:1px 5px;overflow:auto;font:600 clamp(11px,min(1.65cqw,3.1cqh),15px)/1.12 system-ui
  }
- .r6 .duel .playing:has(.superButton){grid-template-columns:36% minmax(0,1fr)}
- .r6 .duel .playing .passionRow:empty{display:none}
- .r6 .duel .playing .passionRow:not(:empty){
-  grid-area:3/1;grid-template-columns:1fr;min-height:0;padding:0 3px;
-  font-size:clamp(11px,min(1.65cqw,3.1cqh),15px)
- }
- .r6 .duel .playing .passionRow:not(:empty)+.fightLog{grid-column:2;height:clamp(44px,9.5cqh,48px)}
- .r6 .duel .passionRow .superButton{min-height:0;height:100%;padding:0 4px;border-radius:9px}
  .r6 .duel .fightActions{grid-column:1/-1;padding:clamp(3px,.75cqh,7px) .85%;gap:clamp(4px,.65cqw,8px)}
  .r6 .duel .playing .fightActions{grid-row:4;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
  .r6 .duel .playing .fightActions button{
@@ -284,3 +273,13 @@
  }
  .r6 .duel .fightActions img{width:1.32em;height:1.32em;max-width:2.8cqw}
 }
+
+.r6 .fightArena img[data-rest]{transform-origin:50% 100%}
+.r6 .duel .playing .commandMenu:not(.subCommands) button{flex:1 1 0;min-width:0}
+.r6 .duel .playing .commandMenu .cmdBack{flex:0 0 17%;background:linear-gradient(#fff7dc,#ecc789)}
+.r6 .duel .playing .commandMenu .charged{border-radius:30px}
+.r6 .duel .playing .commandMenu .charged:after{content:'✦';color:#ffe89c}
+.r6 .commandMenu.subCommands{background:linear-gradient(#ffe6af,#f6cc88)}
+.r6 .emptyCommands{flex:1;font-size:clamp(11px,1.8cqw,16px)}
+.r6 .duel .battleExit{position:absolute;top:5px;right:6px;z-index:3;min-height:32px;padding:0 12px;font-size:clamp(11px,1.55cqw,15px);color:#fff1c9;background:#452138dc;border:1px solid #ffc95e;box-shadow:0 1px 4px #36142777}
+.r6 .duel .battleExit[hidden]{display:none}

@@ -345,20 +345,31 @@ const desertBattle=(()=>{
   const base=hero.src,frame=new Image()
   frame.src='field/motion/'+id+'-'+armor+'-idle.webp'
   const ready=frame.decode().catch(()=>{})
+  // Visible bounds of right1 (288 x 276). The alternate frames are tightly cropped.
+  const [body,sole]=armor==='plain'?[250,3]:id==='juliet'?[249,4]:armor==='dragon'?[247,6]:[248,5]
+  function align(){
+   const w=hero.clientWidth,h=hero.clientHeight
+   if(!hero.dataset.rest||!w||!h||!frame.naturalHeight)return
+   const baseUnit=Math.min(w/288,h/276)
+   const drawn=Math.min(h,w*frame.naturalHeight/frame.naturalWidth)
+   hero.style.scale=String(body*baseUnit/drawn)
+   hero.style.translate='0 '+(-sole*baseUnit)+'px'
+  }
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(align):null
   let timer,anim
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function stop(){
    clearTimeout(timer);anim?.cancel();anim=null
    if(hero.dataset.rest){
-    hero.src=base;delete hero.dataset.rest;hero.style.height=''
+    observer?.disconnect();hero.src=base;delete hero.dataset.rest;hero.style.scale='';hero.style.translate=''
    }
   }
   function play(){
    if(!hero.isConnected||reduced.matches)return
    if(!frame.naturalWidth||document.hidden){timer=setTimeout(play,1000);return}
    hero.dataset.rest=id
-   hero.src=frame.src;hero.style.height='76%'
-   const movement=id==='chris'?['none','translateY(2%)','translateY(-1%)','none']:['none','translateY(-2%)','translateY(-1%)','none']
+   hero.src=frame.src;align();observer?.observe(hero)
+   const movement=id==='chris'?['none','rotate(1deg)','rotate(-.5deg)','none']:['none','rotate(-1deg)','rotate(.5deg)','none']
    const duration=id==='chris'?910:1140
    anim=hero.animate(movement.map(transform=>({transform})),{duration,easing:'ease-in-out'})
    timer=setTimeout(()=>{stop();timer=setTimeout(play,2300+Math.random()*1400)},duration)
@@ -744,9 +755,6 @@ const desertBattle=(()=>{
   const p=b.pulse,cards=box.querySelectorAll('.fightTop div')
   cards[0].insertAdjacentHTML('beforeend',gauge(p.hero))
   if(b.story!=null)cards[1].insertAdjacentHTML('beforeend',gauge(p.foe))
-  const row=document.createElement('aside')
-  row.className='passionRow'
-  arena.after(row)
   if(p.hero===100){
    arena.dataset.lit=id
    arena.insertAdjacentHTML('beforeend','<span class="heroAura" aria-hidden="true">'+(id==='chris'?'✧':'✦　✧　✦')+'</span>')
@@ -764,8 +772,7 @@ const desertBattle=(()=>{
    }
   }
  }
- function bindArt(box,btn,id,b,a){
-  const row=box.querySelector('.passionRow')
+ function bindArt(btn,id,a){
   btn.className='superButton'
   const label=text('초필살기|Super Move|超必殺技')+' ✦ '+artName(id)
   const amount=superPower(id,a,false)
@@ -783,7 +790,57 @@ const desertBattle=(()=>{
    if(document.elementFromPoint(ev.clientX,ev.clientY)!==btn)held=true
   }
   btn.addEventListener('click',ev=>{if(held&&ev.detail){ev.stopImmediatePropagation();held=false}},true)
-  row.prepend(btn)
+ }
+ // Navigating a command list never calls play or mutates the battle state.
+ function battleCommands(actions,arena,commands,s){
+  const attack=commands.get('attack'),guard=commands.get('guard'),escape=commands.get('escape')
+  if(escape){
+   escape.className='battleExit'
+   arena.append(escape)
+  }
+  const main=[attack,guard]
+  const physical=s.learned.filter(k=>journey.skills[k].kind==='physical')
+  const spells=s.learned.filter(k=>journey.skills[k].kind!=='physical')
+  const back=document.createElement('button')
+  back.className='cmdBack'
+  back.textContent='‹ '+text('뒤로|Back|戻る')
+  function root(focus){
+   actions.classList.remove('subCommands')
+   actions.replaceChildren(...main)
+   focus?.focus({preventScroll:true})
+  }
+  function group(name,icon,keys,empty){
+   const entry=document.createElement('button')
+   entry.innerHTML='<img alt="" src="field/gear/'+icon+'.webp">'+text(name)
+   entry.dataset.menu=icon
+   const list=keys.map(k=>commands.get(k)).filter(Boolean)
+   if(!list.length){
+    const message=document.createElement('span')
+    message.className='emptyCommands';message.textContent=text(empty)
+    list.push(message)
+   }
+   entry.onclick=()=>{
+    actions.classList.add('subCommands')
+    actions.replaceChildren(back,...list)
+    back.onclick=()=>root(entry)
+    back.focus({preventScroll:true})
+   }
+   main.push(entry)
+   return entry
+  }
+  const special=group('필살기|Skills|必殺技','slash',['super',...physical],'배운 필살기가 없어요|No skills learned|習得した必殺技はありません')
+  if(commands.has('super')){
+   special.classList.add('charged')
+   special.title=commands.get('super').textContent
+   special.setAttribute('aria-label',special.textContent+' · '+special.title)
+  }
+  group('마법|Magic|魔法','fire',spells,'배운 마법이 없어요|No spells learned|習得した魔法はありません')
+  group('아이템|Items|アイテム','potion',['potion','elixir'],'사용할 아이템이 없어요|No items available|使えるアイテムはありません')
+  actions.onkeydown=e=>{
+   if(e.key==='Escape'&&actions.contains(back)&&!actions.inert){e.preventDefault();e.stopPropagation();back.click()}
+  }
+  actions.classList.add('commandMenu')
+  root()
  }
  async function open(host,id,done,zone,chosen,isNight=()=>desertClock.dark(desertClock.real()),preview=false,storage=localStorage){
   const w=words[document.documentElement.lang].split('|'),hero=w[id==='chris'?2:3]
@@ -877,7 +934,9 @@ const desertBattle=(()=>{
     }
     actions.innerHTML+=(end==='win'?'':'<strong>'+(end==='lose'?w[20]:w[18])+'</strong>')+'<button class="rFocus">'+w[end==='lose'?22:21]+'</button>'
     actions.lastChild.onclick=()=>{if(!ended)close(end==='lose')}
-   }else for(const t of [...(allowed(s,'super')?['super']:[]),'attack','guard',...s.learned,...['potion','elixir'].filter(k=>s.items[k]),'escape']){
+   }else{
+    const commands=new Map()
+    for(const t of [...(allowed(s,'super')?['super']:[]),'attack','guard',...s.learned,...['potion','elixir'].filter(k=>s.items[k]),'escape']){
     if(t==='escape'&&b.story!=null)continue
     const btn=document.createElement('button'),c=journey.skills[t]
     btn.disabled=!allowed(s,t)
@@ -889,8 +948,8 @@ const desertBattle=(()=>{
      if(pending||ended||!btn.isConnected)return
      if(t==='super'&&typeof heroArts!=='undefined')heroArts.unlock()
      pending=true;actions.inert=true;idle?.stop();heroIdle?.stop()
-     const bar=box.querySelector('.passionRow')
-     if(bar)bar.inert=true
+     const flee=arena.querySelector('.battleExit')
+     if(flee)flee.hidden=true
      let r
      try{
       r=await play(id,b,t,storage)
@@ -920,10 +979,6 @@ const desertBattle=(()=>{
        if(k==='super'||k.startsWith('oath')){
         const meter=cards[who].querySelector('.passionGauge')
         if(meter)meter.outerHTML=gauge(0)
-        if(bar&&!who){
-         const item=bar.querySelector('.superButton')
-         if(item)item.style.visibility='hidden'
-        }
         if(!who){
          arena.removeAttribute('data-lit')
          arena.querySelector('.heroAura')?.remove()
@@ -951,8 +1006,11 @@ const desertBattle=(()=>{
       resync=false
      }
     }
-    if(t==='super')bindArt(box,btn,id,b,a)
-    else actions.append(btn)
+    if(t==='super')bindArt(btn,id,a)
+    commands.set(t,btn)
+    }
+    if(!preview)battleCommands(actions,arena,commands,s)
+    else actions.append(...commands.values())
    }
    if(preview&&b.story!=null){
     const add=(text,fn)=>{
