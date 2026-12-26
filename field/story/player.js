@@ -85,8 +85,8 @@ function storyPlayer(host,id,storage,night,done,trial=false,field=false){
   host.append(panel)
   panel.classList.toggle('lakeTalk',r===2&&phase==='start'&&frame.startsWith('ghost.in.')&&i>0)
   if(!shore)storyArt.paint(panel.firstChild,frame)
-  panel.querySelector('b').textContent=t(speaker)
-  panel.querySelector('p').textContent=t(line)
+  panel.querySelector('b').textContent=phase==='reward'?speaker:t(speaker)
+  panel.querySelector('p').textContent=phase==='reward'?line:t(line)
   if(phase==='echo'){
    const message=panel.querySelector('p')
    panel.querySelector('footer').hidden=true
