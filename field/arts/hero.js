@@ -3,7 +3,7 @@
 // presents the ordered, capped impacts and the actual (possibly zero) heal.
 const heroArts=(()=>{
  const specs={
-  chris:{hits:[1480,2350,2840],end:4500,line:['약속했으니까. 돌아가겠다고.','I promised I’d come back.','約束したから。必ず帰るって。']},
+  chris:{hits:[1480,2350,2840],end:5160,line:['약속했으니까. 돌아가겠다고.','I promised I’d come back.','約束したから。必ず帰るって。']},
   juliet:{hits:[2360,2870,3420],end:6000,line:['아무리 멀어도, 찾아낼게.','No matter how far, I’ll find you.','どんなに遠くても、見つけるよ。']}
  }
  const images=new Map()
@@ -226,10 +226,10 @@ const heroArts=(()=>{
   }
   function sword(t){
    const p=(a,b)=>smooth(clamp((t-a)/(b-a)))
-   const dash=p(1710,2200)-p(3050,3400),rise=Math.sin(Math.PI*p(1850,2350))
+   const dash=p(1710,2200)-p(3070,3380),rise=Math.sin(Math.PI*p(1850,2350))
    const x=mix(home,target-128*mult,dash),y=ground-rise*58*mult
-   const index=t<340?0:t<1260?1:t<1700?2:t<2000?3:t<2350?4:t<2780?5:t<3400?6:t<3980?7:8
-   const tilt=index===1?-.13*(1-p(340,560)):index===4?.28*p(2200,2350):index===7?-.28*(1-p(3400,3720)):0
+   const index=t<340?0:t<1260?1:t<1700?2:t<2000?3:t<2350?4:t<2780?5:t<4080?6:t<4600?7:8
+   const tilt=index===1?-.13*(1-p(340,560)):index===4?.28*p(2200,2350):index===7?-.28*(1-p(4080,4380)):0
    const point=actorFrame(index,x,y,tilt)
    if(t<1350){
     const k=p(200,600)*(1-p(1110,1350))
@@ -279,14 +279,15 @@ const heroArts=(()=>{
     }
     back.burst(target,228,k,gold,260,54)
    }
-   if(t>2950&&t<3640){
-    const k=p(2950,3100)*(1-p(3220,3640))
+   // Let both blade trails clear before the full-screen cross, then flick the sword.
+   if(t>3460&&t<4040){
+    const k=p(3460,3580)*(1-p(3740,4040))
     for(const y0 of [0,H])fx.ray(0,y0,W,H-y0,gold,k*10+.01)
     fx.glow(W/2,180,225,gold,k)
-    fx.burst(W/2,180,(t-3030)/580,gold,310)
+    fx.burst(W/2,180,(t-3560)/480,gold,310)
    }
-   if(t>=3400&&t<3990){
-    const k=p(3400,3990)
+   if(t>=4080&&t<4600){
+    const k=p(4080,4600)
     fg.save();fg.globalAlpha=1-k;fg.strokeStyle='#ffdf87';fg.lineWidth=5*(1-k)
     fg.beginPath();fg.ellipse(home,ground-95,135*mult,52*mult,-.35,.2,Math.PI*1.25*k+.21);fg.stroke()
     fg.restore()
@@ -398,7 +399,7 @@ const heroArts=(()=>{
      for(const c of [bg,fg])c.clearRect(0,0,W,H)
      front.style.opacity=rear.style.opacity=fade
      if(j)archer(t);else sword(t)
-     for(const moment of j?[4160,4250,5030]:[3020]){
+     for(const moment of j?[4160,4250,5030]:[3560]){
       if(t>=moment&&flash<moment){
        flash=moment
        if(moment!==4250)sound(j,j?2:1)
@@ -409,7 +410,7 @@ const heroArts=(()=>{
      if(story&&!brace&&hit&&t-last>(j?300:840)&&t-flash>410&&foe.dataset.pose==='8')pose(foe,0)
      fx.burst(target,j?[196,145,237][hit-1]||191:hit===1?beamY:191,(t-last)/390,color,136)
      if(brace&&t-last<340)fx.spiral(target-22,ground,59,201,t*.004,'#85edff')
-     if(lethal)foe.style.opacity=1-clamp((t-(j?5130:3130))/440)
+     if(lethal)foe.style.opacity=1-clamp((t-(j?5130:3610))/440)
      if(t>end-225)hero.style.opacity=1-fade
     }
     schedule()

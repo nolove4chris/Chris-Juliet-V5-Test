@@ -152,7 +152,7 @@ const desertBattle=(()=>{
   const node=document.createElement('span')
   node.className='royalStatus'
   if(b.story===0){
-   if(q.fire)arena.insertAdjacentHTML('beforeend','<span class="lavaBed"></span>')
+   if(q.fire)royalFire(arena,'bed')
    if(q.sparks)arena.insertAdjacentHTML('beforeend','<span class="cinders">'+[0,1,2].slice(0,q.sparks).map(i=>'<i style="animation-delay:-'+i*.7+'s"></i>').join('')+'</span>')
    node.textContent=[q.sparks?text('불씨|Embers|火種')+' ×'+q.sparks:'',q.fire?text('불길|Flames|炎')+' '+q.fire:'',q.exposed===b.round?text('노출|Exposed|露出')+' +30%':''].filter(Boolean).join(' · ')
   }else if(!dragonForm(b)&&!awakened(b)){
@@ -805,6 +805,122 @@ const desertBattle=(()=>{
   arena.append(jet);effects.push(jet)
   run(jet,[{opacity:0,scale:'0 .15'},{opacity:1,scale:'1 1',offset:.44},{opacity:1,scale:'1 .75',offset:.79},{opacity:0,scale:'1 .03'}],630,228)
  }
+ // A single scrolling turbulence field supplies the floor fire and all three eruptions.
+ let noiseTile
+ function fireNoise(){
+  if(noiseTile)return noiseTile
+  const tile=new Float32Array(256*256)
+  let seed=147
+  for(const step of [32,16,8,4,2]){
+   const n=256/step
+   const grid=Float32Array.from({length:n*n},()=>((seed=seed*16807%2147483647)/2147483647-.5)*Math.pow(step/32,.62))
+   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+    const col=x/step|0,row=y/step|0,next=(col+1)%n,r2=(row+1)%n
+    let u=x%step/step,v=y%step/step
+    u*=u*(3-2*u);v*=v*(3-2*v)
+    tile[y*256+x]+=(grid[row*n+col]*(1-u)+grid[row*n+next]*u)*(1-v)+(grid[r2*n+col]*(1-u)+grid[r2*n+next]*u)*v
+   }
+  }
+  return noiseTile=tile
+ }
+ function royalFire(arena,kind,guard=false){
+  const bed=kind!=='pillars',still=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const el=document.createElement('canvas')
+  el.className='royalFire'+(bed?' groundFire':'')
+  el.setAttribute('aria-hidden','true')
+  arena.append(el)
+  const W=el.width=bed?260:440,H=el.height=bed?84:280
+  const ctx=el.getContext('2d'),noise=fireNoise()
+  const sprite=document.createElement('canvas'),w=sprite.width=bed?190:92,h=sprite.height=bed?60:174
+  const g=sprite.getContext('2d'),frame=g.createImageData(w,h),pix=frame.data
+  const sample=(x,y)=>noise[((y&255)<<8)+(x&255)]
+  function plume(x,y,width,height,t,lean,alpha){
+   if(height<2||alpha<=0)return
+   for(let j=0;j<h;j++){
+    const rise=1-j/h,flow=j*(bed?1.12:.72)+t*.128
+    const bend=sample(72,flow)*rise*.33
+    for(let i=0;i<w;i++){
+     const u=i/w*2-1,v=i*(bed?2.2:1.35)
+     const z=rise-(bed?.14:.055)*u*u+.028*sample(v,18)
+     const a=sample(v,flow),b=sample(v*1.8+48,flow*1.3)
+     const edge=Math.abs(u+bend+z*.33*b)
+     const heat=(bed?.81:1.12)-z*(bed?1.38:1.08)-Math.pow(edge,bed?5:1.72)*1.35+a*(.67+z*.5)+.26*b-(bed?.46*Math.max(0,1-2.7*Math.abs(u)):0)
+     const k=(j*w+i)*4
+     pix[k]=255;pix[k+1]=Math.max(0,heat*298+8);pix[k+2]=Math.max(0,(heat-.69)*443)
+     pix[k+3]=Math.min(255,Math.max(0,(heat+.075)*690))*Math.min(1,(1-rise)*9,12*(1-Math.abs(u)),z*18)
+    }
+   }
+   g.putImageData(frame,0,0)
+   ctx.save();ctx.translate(x,y);ctx.globalAlpha=alpha
+   ctx.transform(1,0,-lean,1,0,0)
+   const aura=ctx.createRadialGradient(0,-height*.23,0,0,-height*.23,width*.58)
+   aura.addColorStop(0,'#ffac24cc');aura.addColorStop(.48,'#ff470059');aura.addColorStop(1,'#ff3b0000')
+   ctx.fillStyle=aura;ctx.globalAlpha=alpha*(bed?.38:1);ctx.fillRect(-width,-height,width*2,height+14);ctx.globalAlpha=alpha
+   ctx.drawImage(sprite,-width/2,-height,width,height)
+   ctx.globalCompositeOperation='lighter'
+   ctx.globalAlpha=alpha*(bed?.19:.32)
+   ctx.drawImage(sprite,-width*.55,-height*1.02,width*1.1,height*1.02)
+   for(let m=0;m<(bed?24:40);m++){
+    const p=(t*.00135+m*.618)%1
+    const xx=(Math.sin(m*97)*(.23+p*.25)+.06*Math.sin(m+p*8))*width
+    ctx.globalAlpha=alpha*(1-p*p);ctx.fillStyle=m%3?'#ff6d0d':'#fff3a8'
+    ctx.fillRect(xx,-p*height*1.28,1.3+1.4*(m%2),bed?2:3+6*p)
+   }
+   ctx.restore()
+  }
+  const start=performance.now()
+  let last=-100
+  function draw(now){
+   if(!el.isConnected)return
+   const t=now-start
+   if((!bed&&t>2700)||(kind==='rift'&&t>1260)){el.remove();return}
+   if(!still)requestAnimationFrame(draw)
+   if(t-last<31)return
+   last=t;ctx.clearRect(0,0,W,H)
+   if(bed){
+    const a=kind==='rift'?Math.max(0,Math.min(1,(t-260)/255)):1
+    if(!a)return
+    ctx.save();ctx.translate(130,70);ctx.scale(1,.125)
+    const glow=ctx.createRadialGradient(0,0,0,0,0,126)
+    glow.addColorStop(0,'#ffbb37');glow.addColorStop(.56,'#ff5500c0');glow.addColorStop(1,'#b20b0000')
+    ctx.globalAlpha=a;ctx.fillStyle=glow;ctx.fillRect(-130,-130,260,260);ctx.restore()
+    plume(130,74,224,59*a,t,0,.89)
+   }else{
+    for(const [i,at] of impactTimes.oath0.entries()){
+     const phase=(t-at+170)/705
+     if(phase<=0||phase>=1)continue
+     const height=242*Math.min(1,phase*4.3)*(1-.27*phase)
+     for(const dir of guard?[-1,1]:[0]){
+      const x=guard?W*(.48+dir*(.185+i*.013)):W*(.635-i*.154)
+      plume(x,260,guard?102:155,height,t+i*687+dir*121,dir*.23,Math.min(1,(1-phase)*2.3))
+     }
+    }
+   }
+  }
+  draw(start)
+  return el
+ }
+ // All six poses share a centered footprint. Restore the breath sprite before the next action.
+ let wyrmFrames
+ function prepareWyrm(){
+  wyrmFrames??=Array.from({length:6},(_,i)=>{
+   const img=new Image()
+   img.src='field/motion/boss/wyrm-'+i+'.webp'
+   return img
+  })
+  return Promise.allSettled(wyrmFrames.map(img=>img.decode()))
+ }
+ async function starfall(foe){
+  const home=foe.src,start=performance.now()
+  try{
+   for(const [at,index] of [[100,0],[430,1],[705,2],[1050,3],[1480,4],[1850,5],[2370,2],[2700,0]]){
+    await pause(Math.max(0,start+at-performance.now()))
+    if(!foe.isConnected)return
+    if(wyrmFrames?.[index].naturalWidth)foe.src=wyrmFrames[index].src
+   }
+   await pause(Math.max(0,start+2940-performance.now()))
+  }finally{foe.src=home}
+ }
  async function animateFoe(box,k,n,reaction){
   const arena=box.querySelector('.fightArena'),[hero,foe]=arena.querySelectorAll('img')
   if(!foe.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -871,17 +987,10 @@ const desertBattle=(()=>{
       run(wing,[{opacity:0},{opacity:1,transform:'rotate('+side*49+'deg) translateX('+(-side*19)+'%)'},{opacity:0,transform:'translateY(-32%) scale(1.2)'}],825)
      }
      effect('blade',22,[[66,19,.35,-138],[57,39,1,-150],[50,81,1,-172],[50,89,.6,-180]],760,505,gold)
-     for(const [i,at] of [1100,1480,1980].entries()){
-      const x=33-i*8
-      for(const side of guard?[-1,1]:[0]){
-       const pillar=add('sunPillar','<svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="currentColor">'+shapes.fire+'</svg>')
-       pillar.style.left=(guard?25+side*(11+i*1.5):x)+'%'
-       run(pillar,[{opacity:0,transform:'scale(.4,.03)'},{opacity:1,offset:.26,transform:'scale(1,1) rotate('+side*26+'deg)'},{opacity:.9,transform:'scale(.9,1.1) rotate('+side*34+'deg)'},{opacity:0,transform:'translateY(-33%) scale(.2,1)'}],625,at-160)
-      }
-      burst(guard?34:x,80,at,7,'fire')
-     }
+     effects.push(royalFire(arena,'pillars',guard))
     }else{
-     track([[0,0,0],[.14,4,9,7],[.34,6,-54,19],[.49,-71,2,-8],[.54,-70,4,-3],[.74,-62,-7,3],[.82,-54,1,-4],[1,0,0]],duration)
+     jobs.push(starfall(foe))
+     track([[0,0,0],[.12,3,0],[.18,4,-3],[.31,6,-28],[.35,6,-30],[.43,-33,-19],[.49,-70,0],[.54,-69,1],[.63,-62,0],[.75,-58,0],[.82,-47,-21],[.9,-6,0],[1,0,0]],duration)
      for(let i=0;i<8;i++)effect('shard',4,[[76-i,18,.1,45],[58-i*2,42,1,45],[38-i,84,.2,45]],1000+i*26,445,blue)
      burst(27,83,1480,16,'shard')
      const wave=add('royalWave')
@@ -895,9 +1004,7 @@ const desertBattle=(()=>{
    }else if(k==='rift'){
     keys([[0,2],[245,5],[625,0]])
     track([[0,0,0],[.27,4,-8],[.45,-4,2],[1,0,0]],700)
-    const crack=add('royalCrack')
-    run(crack,[{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0)',offset:.6},{opacity:0}],720,170)
-    burst(24,87,510,7,'fire')
+    effects.push(royalFire(arena,'rift'))
    }else if(k==='molt'){
     keys([[0,2],[280,6],[540,1],[815,0]])
     for(let i=0;i<7;i++)effect('shard',4,[[26,38,.1],[42,18+i*8,.85,90],[73,51,.4,180]],i*42,500,gold)
@@ -916,7 +1023,7 @@ const desertBattle=(()=>{
     effect('blade',20,[[retreat?79:74,53,.6,160],[56,3,1,100],[25,73,1,0],[25,73,.98]],0,760,blue)
     effect('ring',17,[[25,78,.3],[25,78,1],[25,78,.85]],420,440,blue)
    }else if(k==='embers'){
-    for(let i=0;i<3;i++)effect('fire',6,[[21+i*4,84,.2],[21+i*4,67,1],[21+i*4,47,.1]],i*33,385,red)
+    burst(25,82,120,8,'star')
    }else{
     const thrust=k==='pierce',push=k==='shove'
     keys([[0,2],[95,3],[thrust?335:215,4],[thrust?535:420,5],[790,0]])
@@ -1035,6 +1142,7 @@ const desertBattle=(()=>{
    arena.dataset.awake=i
    if(i===3)fireMantle(arena)
    else if(i===1&&awakened(b)){
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)box.turnReady.push(prepareWyrm())
     const img=new Image()
     img.src='field/motion/boss/awaken1.webp'
     const actions=box.querySelector('.fightActions')
@@ -1261,6 +1369,7 @@ const desertBattle=(()=>{
         plan.className='foePlan casting '+moves[k][1]
        }
        box.querySelector('.fightLog').textContent=(who?enemy:hero)+' · '+(who?description(k,b.story):label[k])
+       if(k==='oath0'||(t==='guard'&&who))arena.querySelector('.groundFire')?.remove()
        if(k==='super'||k.startsWith('oath')){
         const meter=cards[who].querySelector('.passionGauge')
         if(meter)meter.outerHTML=gauge(0)
