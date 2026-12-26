@@ -1,4 +1,3 @@
-.r6 .bossPrompt{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);z-index:4}
 .r6 .cinema,.r6 .cineMenu{position:absolute;inset:0;z-index:120;color:#fff5e5;background:radial-gradient(ellipse at top,#45243e,#120f20 85%);text-align:center}
 .r6 .cinema canvas{width:100%;height:100%;object-fit:contain;cursor:default}
 .r6 .cineText{position:absolute;bottom:max(3%,var(--south));left:7%;right:7%;padding:1.5cqh 3%;border:1px solid #f9d694;box-shadow:inset 0 0 0 4px #2b1936,inset 0 0 0 5px #ab8350,0 5px 20px #100b21aa;background:linear-gradient(110deg,#27162cf5,#15152af5);border-radius:14px;font-size:clamp(15px,3.5cqh,25px);text-align:left}
@@ -6,7 +5,7 @@
 .r6 .cineText p{margin:.4em 0;font-weight:500;line-height:1.4}
 .r6 .cineText footer,.r6 .cineMenu nav{display:flex;justify-content:center;gap:1.5cqw}
 .r6 .cineText footer{justify-content:flex-end}
-.r6 .bossPrompt,.r6 .cineText button,.r6 .cineMenu button{background:#301b35;color:#ffe3b3;border:1px solid #daa769;box-shadow:inset 0 0 0 3px #522e43;font-size:clamp(13px,3cqh,20px);padding:0 1.8cqw;cursor:pointer;min-height:clamp(35px,9cqh,50px)}
+.r6 .cineText button,.r6 .cineMenu button{background:#301b35;color:#ffe3b3;border:1px solid #daa769;box-shadow:inset 0 0 0 3px #522e43;font-size:clamp(13px,3cqh,20px);padding:0 1.8cqw;cursor:pointer;min-height:clamp(35px,9cqh,50px)}
 .r6 .cineText button:last-child,.r6 .cineMenu button.chosen,.r6 .cineMenu button:hover{background:#ffe2a6;color:#341831;box-shadow:none}
 .r6 .cineMenu{display:flex;flex-direction:column;justify-content:center;gap:4cqh;padding:0 5%;background:linear-gradient(#120f20ac,#120f20fa),url('09_Princess_Chris.webp') top left/200% auto}
 .r6 .cineMenu header{font-size:clamp(18px,5cqh,40px)}
@@ -26,8 +25,14 @@
 .r6 .stillLake canvas:last-of-type,.r6 .stillLake i{opacity:0}
 .r6 .stillLake i{position:absolute;bottom:14%;width:1cqh;height:1.5cqh;background:radial-gradient(at 30% 20%,white,#8bccff77);box-shadow:0 0 7px #b5efff;border-radius:55%}
 @media(prefers-reduced-motion:reduce){.r6 .lakeTalk::before{display:none}}
-.r6 .lakeLevel{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(#91faff66,#05509999);box-shadow:0 -1px 6px #baffff;border-top:1px solid #c9ffff;pointer-events:none}
 .r6 .fightArena[data-story="2"] .royalStatus{background:#092342cf;color:#dbffff;border-color:#bdfaff}
 .r6 .bossAura.lakeMemory{left:88%;top:40%;width:7%;aspect-ratio:1;border-radius:50%;border:1px solid #b0ffff;background:url(moonlit.webp) center 6%/280% auto;box-shadow:inset 0 0 9px #baffff,0 0 7px #39defc}
 .r6 .lakeMemory::before,.r6 .lakeMemory::after{content:'';position:absolute;width:40%;aspect-ratio:1;border-radius:50%;box-shadow:inset 1px 3px 6px #cffaff;top:96%;left:-360%}
 .r6 .lakeMemory::after{width:24%;left:-320%;top:154%}
+.r6 .fieldLocation{position:absolute;z-index:3;bottom:max(17px,var(--south));left:3%;max-width:40%;padding:.38em .85em;background:linear-gradient(90deg,#20152cc9,#21152bac,transparent);color:#ffe6af;text-shadow:0 1px 3px #170e18;font-size:clamp(12px,2cqw,18px);user-select:none}
+.r6 .shoreQuestion{background:transparent}
+.r6 .shoreQuestion canvas{display:none}
+.r6 .shoreQuestion .cineText{bottom:4%;left:12%;right:12%}
+.r6 .duel .fightArena .artSpeech.royalLine{left:auto;right:29%;max-width:31%;top:12%;border-radius:1.35em 1.35em .3em 1.35em;text-align:center}
+.r6 .artSpeech.royalLine:after{left:auto;right:.2em;transform:scaleX(-1)}
+.r6 .fightArena canvas.lakeWater{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:default}

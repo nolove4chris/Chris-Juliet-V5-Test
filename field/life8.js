@@ -1,5 +1,5 @@
 'use strict'
-function fieldLife(c,x,y,w,h,ms,inside,bits,px,py,moving,land,night,flame=1){
+function fieldLife(c,x,y,w,h,ms,inside,bits,px,py,moving,land,night,flame=1,ripple=false){
  const t=ms/1000
  const near=(a,b,r)=>a>x-r&&a<x+w+r&&b>y-r&&b<y+h+r
  let active=false
@@ -75,7 +75,8 @@ function fieldLife(c,x,y,w,h,ms,inside,bits,px,py,moving,land,night,flame=1){
     c.save();c.globalAlpha=1-p;glow(px+Math.cos(i*17)*p*48,py-23*p,6+p*21,'#ffe6a4be');c.restore()
    }
   }
-  if(night&&near(9780,5260,430)&&Math.hypot(px-9750,py-5460)<380){
+  if(ripple&&near(9780,5260,430)){
+   active=true
    c.save()
    glow(9780,5260,132+24*Math.sin(t*2),'#7de9ff53')
    for(let i=0;i<3;i++){

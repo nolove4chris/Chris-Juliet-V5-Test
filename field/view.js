@@ -22,7 +22,7 @@ function fieldOrientation(host){
  }
  return ()=>{active=false;release();map?.classList.remove('fieldWide')}
 }
-function openField(host,actor,back,home,testStart,standard=false,skyOverride=null){
+function openField(host,actor,back,home,testStart,standard=false,skyOverride=null,practice=false){
  const expeditionArt='field/calm/'+actor+'/'
  const [title,exit,locate,returnLabel,stats,intro,waiting,dropped,retry,...zones]={
   ko:['황금빛 사막','돌아가기','내 위치','마을 귀환','청크 보기','길을 탭해 이동 · 드래그로 둘러보기','불러오는 중','해제','다시 불러오는 중','오아시스','붉은 협곡','태양의 신전','별빛 호수','모래 갈림길'],
@@ -141,40 +141,67 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
    sync();last=performance.now();request()
   },zoneIndex(),chosen,()=>light.sample(performance.now()).night).catch(()=>message(fail))
  }
- const promptBoss=document.createElement('button')
- promptBoss.className='bossPrompt';promptBoss.hidden=true;host.append(promptBoss)
- const haunt=()=>desertClock.canHaunt()
- let cleared={}
+ const place=document.createElement('span')
+ place.className='fieldLocation';place.hidden=true;host.append(place)
+ const haunt=()=>practice||desertClock.canHaunt()
+ const memory=new Map()
+ const storyStore=practice?{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)}:localStorage
+ if(practice){
+  const state=journey.read(actor,storyStore)
+  state.armor='dragon';state.items.dragon=1;state.items.potion=4
+  state.weapon=actor==='chris'?'sword':'bow';state.items[state.weapon]=1
+  state.learned=['fire','heal','slash']
+  storyStore.setItem(journey.key(actor),JSON.stringify(state))
+  q('.gearOpen').hidden=grid.hidden=true
+ }
+ let cleared={},entered=null,equipped=false
+ const shore=()=>!cleared[2]&&Math.hypot(px-9750,py+44-5460)<380&&haunt()
  function offerStory(){
-  const a=[0,7,11,8].indexOf(zoneIndex())
-  const r=desertStory.route(a,actor)
-  promptBoss.hidden=a<0||!!cleared[r]||busy||blocked||knocked||debug||route.length>0||ferry.phase!=='idle'||host.classList.contains('atlasOpen')
-  if(!promptBoss.hidden&&promptBoss.dataset.area!==String(a)){
-   promptBoss.dataset.area=a
-   promptBoss.textContent='✦ '+desertStory.t(desertStory.locations[a])+' ›'
+  const zone=zoneIndex(),a=[0,7,11,8].indexOf(zone)
+  const free=!busy&&!blocked&&!knocked&&!debug&&ferry.phase==='idle'&&!host.classList.contains('atlasOpen')&&q('.gearShade').hidden
+  place.hidden=a<0||!free
+  if(!place.hidden&&place.dataset.area!==String(a)){
+   place.dataset.area=a
+   place.textContent=land.names[zone]
   }
+  // A landmark is a label only. Enter the encounter at the centre of the site.
+  const radius=[385,0,200,370][a]
+  if(!radius||practice){entered=null;return}
+  const [cx,cy]=a===2?[3264,1536]:land.places[zone]
+  const d=Math.hypot(px-cx,py+44-cy)
+  if(d>radius+55)entered=null
+  if(!free||route.length||d>radius||entered===a)return
+  const r=desertStory.route(a,actor)
+  if(cleared[r]||a===0&&!equipped)return
+  entered=a
+  startStory(r)
  }
  function playScene(){
   route=[];marker=press=null;pose='idle';velocity=distance=0;showIntro=false
-  tear.hidden=true;lockField(true)
-  storyPlayer(host,actor,localStorage,haunt,()=>{
+  const scene=journey.read(actor,storyStore).scene
+  const overlay=scene?.r===2&&scene.phase==='start'&&!scene.i
+  const frozen=overlay?controls().filter(n=>!n.inert):[]
+  if(overlay){busy=true;frozen.forEach(n=>n.inert=true)}
+  else{tear.hidden=true;lockField(true)}
+  storyPlayer(host,actor,storyStore,haunt,()=>{
+   frozen.forEach(n=>n.inert=false)
    lockField(false);releaseGear.refresh();sync();last=performance.now();request()
-  })
+  },false,true)
  }
- promptBoss.onclick=async()=>{
-  if(busy||closed||blocked||promptBoss.hidden||!q('.gearShade').hidden)return
-  const r=desertStory.route([0,7,11,8].indexOf(zoneIndex()),actor)
-  if(r==null)return
+ async function startStory(r){
+  if(busy||closed||blocked||!q('.gearShade').hidden)return
   busy=true
   try{
    const started=await journey.locked(actor,()=>{
-    const state=journey.read(actor)
+    const state=journey.read(actor,storyStore)
     if(!desertStory.begin(state,r,actor,haunt()))return false
-    localStorage.setItem(journey.key(actor),JSON.stringify(state));return true
+    if(r===2&&state.questions>=2)desertStory.step(state,actor,'yes',haunt())
+    storyStore.setItem(journey.key(actor),JSON.stringify(state))
+    return !!state.scene
    })
    busy=false
    if(started)playScene()
-   else{sync();message(desertStory.t(r===2?'밤에 돌아오자.|Return at night.|夜に戻ろう。':'드래곤 갑옷을 착용하자.|Equip Dragon Armor.|竜の鎧を装備しよう。'))}
+   else sync()
   }catch{lockField(false);message(fail)}
   request()
  }
@@ -187,7 +214,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
   life.querySelector('progress').value=s?.hp||0
  }
  function sync(){
-  try{const state=journey.read(actor);cleared=state.storyWins||{};owned=state.items.tear>0;paintHP(state)}catch{owned=false;paintHP(null);message(fail)}
+  try{const state=journey.read(actor,storyStore);equipped=state.armor==='dragon';cleared=state.storyWins||{};owned=state.items.tear>0;paintHP(state)}catch{owned=false;paintHP(null);message(fail)}
  }
  function message(text){
   clearTimeout(hitTimer);flash.hidden=false;flash.textContent=text
@@ -325,7 +352,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
   if(host.classList.contains('atlasOpen')||busy&&q(".duel,.cinema")){last=ms;return}
   if(resumeFight&&!blocked&&!busy){
    resumeFight=false
-   try{const record=journey.read(actor);if(record.scene){playScene();return}else if(record.duel)fight()}catch{message(fail)}
+   try{const record=journey.read(actor,storyStore);if(record.scene){playScene();return}else if(record.duel)fight()}catch{message(fail)}
   }
   const beforeWalk=walked
   const moving=route.length>0
@@ -336,7 +363,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
   // Integrate at bounded intervals even on slower phones.
   for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120))
   settling=false
-  if(moving&&!blocked&&!busy&&!knocked){
+  if(moving&&!blocked&&!busy&&!knocked&&!practice){
    if(azure.enter(px,py+44)){
     busy=true;route=[];pose='idle';marker=null;press=null
     azure.ask(host,async ok=>{
@@ -396,7 +423,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
    if(ferry.phase==="idle"){lockField(false);returnedFromFerry=true;tear.textContent=useTear;follow=true;pose="idle";resize();return}
    tear.hidden=ferry.phase!=="docked"
    if(!tear.hidden)tear.textContent=depart
-  }else tear.hidden=!owned||busy||knocked||inside||Math.hypot(px-9585,py+44-1000)>280||Math.abs(x+w/2-9585)>w/2||y+h<920||y>1120
+  }else tear.hidden=practice||!owned||busy||knocked||inside||Math.hypot(px-9585,py+44-1000)>280||Math.abs(x+w/2-9585)>w/2||y+h<920||y>1120
   sign.hidden=inMaze()||busy||knocked||gx<x-75||gx>x+w+75||gy<y-60||gy>y+h
   ctx.imageSmoothingQuality='low'
   const cacheWater=!inside&&!moving&&!settling&&x+w>8000&&(y<1120||y+h>3500&&y<5530&&x<11400)
@@ -417,7 +444,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
   const {values,night,changing}=light.sample(ms)
   desertLightPass(ctx,x,y,w,h,ms,inside,values,ferry.flame)
   const bridge=!inside&&bridgeLayer(ctx,x,y,w,h,ms/1000,px,py+44,moving,actorSpan)
-  const active=fieldLife(ctx,x,y,w,h,ms,inside,keep.bits(),px,py+44,moving,land,night,ferry.flame)
+  const active=fieldLife(ctx,x,y,w,h,ms,inside,keep.bits(),px,py+44,moving,land,night,ferry.flame,shore())
   ferry.paint(ctx,x,y,w,h,ms)
   if(marker){
    const elapsed=(ms-marker.time)/650
@@ -464,7 +491,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
    info.textContent=baseZoom+'× · '+canvas.width+'×'+canvas.height+' · '+ready+'/'+ids.length+' · '+dropped+' '+tiles.evicted+' · '+Math.round(px-X)+', '+Math.round(py+44-Y)
   }
   offerStory();notice.textContent=intro
-  notice.hidden=!showIntro
+  notice.hidden=!showIntro||!place.hidden
   clearTimeout(ambient)
   if(resumeFight||ferry.phase!=="idle"||route.length||marker||settling)request()
   else if(cacheWater||(!inside&&x+w>=9240&&x<=9960&&y+h>=3710&&y<=4220))request()
@@ -492,8 +519,12 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
   const drag=press.drag;press=null
   if(drag||knocked||busy||blocked)return
   const [u,v]=localPoint(e),a=x+u,b=y+v
+  if(!debug&&ferry.phase==='idle'&&shore()&&Math.hypot((a-9780)/146,(b-5260)/82)<=1){
+   route=[];marker=null;pose='idle';velocity=distance=0
+   startStory(2);return
+  }
   if(Math.hypot(px-6900,py+44-1480)<190&&Math.abs(a-6900)<150&&b<1500){message(sealed);return}
-  if(inMaze()&&keep.interact(a,b,px,py+44)){route=[];marker=null;pose='idle';request();return}
+  if(!practice&&inMaze()&&keep.interact(a,b,px,py+44)){route=[];marker=null;pose='idle';request();return}
   if(Math.abs(a-px)<26&&Math.abs(b-py)<45){route=[];pose='idle';marker=null;request();return}
   const target=Math.abs(a-gx)<72&&Math.abs(b-gy)<109?gate:land.nearest(a,b,(a>8400&&a<9280&&b>1100&&b<1500)?154:132)
   if(target>=0&&Math.hypot(xy(target)[0]-a,xy(target)[1]+44-b)<155)walkTo(target,a,b)
@@ -522,7 +553,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
  async function goHome(){
   if(busy||knocked)return
   busy=true;route=[];pose="idle";marker=null
-  try{await journey.rest(actor);finish(home)}catch{message(fail)}finally{busy=false;request()}
+  try{if(!practice)await journey.rest(actor);finish(home)}catch{message(fail)}finally{busy=false;request()}
  }
  q('.rHome').onclick=goHome
  q('.rBack').onclick=()=>{if(!knocked&&!busy)finish(back)}

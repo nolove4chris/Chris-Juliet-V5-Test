@@ -3,8 +3,8 @@
 // presents the ordered, capped impacts and the actual (possibly zero) heal.
 const heroArts=(()=>{
  const specs={
-  chris:{hits:[1480,2350,2840],end:5160,line:['약속했으니까. 돌아가겠다고.','I promised I’d come back.','約束したから。必ず帰るって。']},
-  juliet:{hits:[2360,2870,3420],end:6000,line:['아무리 멀어도, 찾아낼게.','No matter how far, I’ll find you.','どんなに遠くても、見つけるよ。']}
+  chris:{hits:[1480,2350,2840],end:5160,line:['여기서 끝내도록 하지!','I’ll end this here!','ここで終わらせてやる！']},
+  juliet:{hits:[2360,2870,3420],end:6000,line:['우주의 먼지로 사라지세요!','Vanish into cosmic dust!','宇宙の塵となって消えなさい！']}
  }
  const images=new Map()
  // Attenuate faint translucent matte around the cutouts once on decode.

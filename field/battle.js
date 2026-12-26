@@ -62,7 +62,7 @@ const desertBattle=(()=>{
  const legacy=['bounce bounce splash','dash twin ember','claw inhale flame','cut brace cleave','ray dive ray flare'].map(v=>v.split(' '))
  // 13G-3: only newly started duels opt in. Store the meters with the atomic turn.
  const text=s=>s.split('|')[lang()]
- const arts=['약속의 일섬|Promise Cleave|約束の一閃','별이 닿는 곳|Where Stars Meet|星の届く場所']
+ const arts=['맹세의 표식|Mark of the Oath|誓いの印','약속의 표식|Mark of the Promise|約束の印']
  const specialNames=['홍련천익|Crimson Skywings|紅蓮天翼','천룡낙성|Starfall Wyrm|天竜落星','호수에 잠긴 이름|A Name Beneath|湖に沈んだ名','낙일의 왕좌|Throne at Dusk|落日の玉座','자정의 입맞춤|Midnight Kiss|真夜中の口づけ']
  // Base hit profiles. Individual encounter mechanics are layered on in 13G-5..7.
  const profiles=[[[15,'m'],[15,'m'],[15,'m']],[[30,'p'],[24,'m']],[[32,'m']],[[9,'m'],[9,'m'],[9,'m'],[36,'p']],[[32,'m']]]
@@ -974,6 +974,94 @@ const desertBattle=(()=>{
    await pause(Math.max(0,start+finish-performance.now()))
   }finally{foe.src=home;foe.style.scale=scale}
  }
+ // Reuse the painted oasis surface. The moving shoreline and foam are drawn
+ // in arena coordinates so they also line up on rotated phone screens.
+ let waterArt
+ function lakeWater(arena,level,surge=false){
+  const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
+  canvas.className='lakeWater';canvas.setAttribute('aria-hidden','true')
+  canvas.width=960;canvas.height=320
+  arena.append(canvas)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const art=waterArt??=[234,235].map(id=>{
+   const img=new Image();img.src='field/r8/t'+id+'.webp?v=88';return img
+  })
+  const {sin,cos,exp,PI}=Math,start=performance.now()
+  const ease=v=>.5-.5*cos(PI*Math.max(0,Math.min(1,v)))
+  let last=-100
+  function paint(now){
+   if(!canvas.isConnected)return
+   const ms=now-start
+   if(!reduced&&(!surge||ms<3350))requestAnimationFrame(paint)
+   if(now-last<(surge?25:48))return
+   last=now
+   c.clearRect(0,0,960,320)
+   const t=now*.001,up=ease((ms-670)/1010),out=ease((ms-2220)/1000)
+   const flood=surge?up-out:0
+   if(surge&&flood<=0)return
+   const base=320-(surge?342*flood:level*28+5)
+   const front=1140-(ms-650)*1.23
+   const lift=surge?sin(PI*flood):0
+   const height=x=>base+(surge?12:3.8)*(sin(.016*x+2*t)+.54*sin(.032*x-3*t)+.26*cos(.085*x+t*4))-
+    lift*78*exp(-((x-front)**2)/22400)
+   c.save()
+   c.beginPath();c.moveTo(0,325)
+   for(let x=0;x<=960;x+=4)c.lineTo(x,height(x))
+   c.lineTo(960,325);c.closePath();c.clip()
+   const g=c.createLinearGradient(0,base-8,0,Math.max(base+80,320))
+   g.addColorStop(0,'#abfffee0');g.addColorStop(.08,'#18bde977');g.addColorStop(.45,'#006db578');g.addColorStop(1,'#021b55b5')
+   c.fillStyle=g;c.fillRect(0,0,960,320)
+   if(art.every(im=>im.naturalWidth)){
+    c.globalCompositeOperation='screen'
+    for(let y=Math.max(0,Math.floor(base-110*lift-26));y<320;y+=4){
+     const d=Math.max(0,y-base),dx=9*sin(y*.09+t*3)+5*sin(y*.19-t*2)
+     const v=740-d*(surge?1.94:5)+24*sin(t*1.8+y*.043)
+     c.globalAlpha=(surge?.36:.59)*Math.max(.2,1-d/400)
+     for(let i=0;i<2;i++)c.drawImage(art[i],2,Math.max(4,v),1024,9,dx-20+i*500,y,501,4)
+    }
+    c.globalAlpha=1;c.globalCompositeOperation='source-over'
+   }
+   if(surge){
+    for(let i=0;i<12;i++){
+     const x=i*100+30*sin(t*2+i)
+     const ray=c.createLinearGradient(0,base,0,base+280)
+     ray.addColorStop(0,'#d6ffff40');ray.addColorStop(1,'#95eaff00')
+     c.fillStyle=ray;c.beginPath();c.moveTo(x,base);c.lineTo(x+14+10*sin(t+i),base)
+     c.lineTo(x-58,base+290);c.lineTo(x-130,base+290);c.fill()
+    }
+   }
+   c.restore()
+   c.lineCap='round'
+   for(let j=0;j<3;j++){
+    c.strokeStyle=['#1275b388','#82f6ffe8','#f4ffff'][j]
+    c.lineWidth=[10,5,2][j]
+    c.beginPath()
+    for(let x=0;x<=960;x+=3)c.lineTo(x,height(x)+[4,1,0][j]+1.3*sin(x*.3+t*5))
+    c.stroke()
+   }
+   for(let i=0;i<210;i++){
+    const x=(i*73+14*sin(i+t)+960)%960,y=height(x)
+    const phase=(i*.618+t*(.62+i%5*.13))%1
+    const foam=sin(PI*phase)
+    c.globalAlpha=foam*.85
+    c.fillStyle='#efffff'
+    c.beginPath()
+    c.ellipse(x,y+3+sin(i*51+t*2)*5+phase*5,2+(i%6)*foam,.6+i%3*.52,0,0,7);c.fill()
+    if(surge&&lift>.02){
+     c.beginPath();c.arc(x-23*phase,y-foam*lift*(i%53),.6+i%3*.6,0,7);c.fill()
+    }
+   }
+   c.globalAlpha=1
+   for(let i=0;i<(surge?47:14);i++){
+    const phase=(i*.381+t*(.22+.025*(i%6)))%1,x=(i*173)%960+6*sin(i+t*4)
+    const y=327-phase*(327-height(x)),r=1+i%6
+    c.strokeStyle='#b2f3ff99';c.lineWidth=.85;c.beginPath();c.arc(x,y,r,0,7);c.stroke()
+    c.fillStyle='#fff9';c.beginPath();c.arc(x-r*.34,y-r*.42,r*.28,0,7);c.fill()
+   }
+  }
+  paint(start)
+  return canvas
+ }
  async function animateFoe(box,k,n,reaction){
   const arena=box.querySelector('.fightArena'),[hero,foe]=arena.querySelectorAll('img')
   if(!foe.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -1038,8 +1126,15 @@ const desertBattle=(()=>{
     line.textContent=text('내 이름은… 아직 거기 있나요?|Is my name… still there?|私の名前は…まだそこにありますか？')
     run(line,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.83},{opacity:0}],1180)
     effect('drop',3,[[71,43,.34],[70,36,.85],[70,7,0]],100,760,ice)
-    const sea=layer('inset:0;background:repeating-linear-gradient(109deg,#7cddff1f 0%,transparent 5%,transparent 12%),linear-gradient(#b8ffffa8,#1781b675 27%,#001438c9);box-shadow:inset 0 8px 19px #beffff')
-    run(sea,[{opacity:0,transform:'translateY(100%)'},{opacity:1,transform:'none',offset:.34},{opacity:1,offset:.62},{opacity:0,transform:'translateY(100%)'}],2330,770)
+    const oldWater=arena.querySelector('.lakeWater')
+    const tide=lakeWater(arena,0,true)
+    effects.push(tide)
+    if(guard){
+     const mask='radial-gradient(circle at 25% 55%,transparent 0%,#0002 36%,black 43%)'
+     const radius=arena.clientHeight*.42
+     tide.style.maskImage=tide.style.webkitMaskImage=mask.replace('circle at','circle '+radius*2+'px at')
+    }
+    if(oldWater)run(oldWater,[{opacity:1},{opacity:0,offset:.36},{opacity:0}],3290)
     rise(26,730,true)
     if(!guard)run(hero,[{translate:'0 0'},{translate:'0 -17%',offset:.4},{translate:'0 -17%',offset:.75},{translate:'0 0'}],1640,900)
     const air=layer('left:25%;top:55%;height:83%;aspect-ratio:1;border:2px solid #d2ffff;border-radius:50%;box-shadow:inset 0 0 24px #a2ffff,0 0 16px #5afaff;background:radial-gradient(circle,transparent 55%,#61e3ff66)')
@@ -1178,6 +1273,13 @@ const desertBattle=(()=>{
    if(moves[k][1]==='m')seal(65,53,15)
    if(k.startsWith('oath')){
     const i=+k.slice(-1)
+    if(i===3||i===4){
+     const line=document.createElement('span')
+     line.className='artSpeech royalLine'
+     line.textContent=text(i===3?'그날 밤을… 다시 태워라.|Set that night ablaze again.|あの夜を…再び焼き尽くせ。':'눈을 감아 봐. 정말 네가 그리운 사람이 보일 테니.|Close your eyes. See the one you miss.|目を閉じて。会いたい人が見えるわ。')
+     arena.append(line);effects.push(line)
+     run(line,[{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.84},{opacity:0}],i===3?1300:1600)
+    }
     for(let j=0;j<(reaction==='guard'&&i===1?1:profiles[i].length);j++){
      const at=hit+j*170
      fx(['fire','ring','bubble','fire','star'][i],22,[[68,46,.35],[42,17,.8],[24,54,1],[24,54,1.45]],at-300,440)
@@ -1425,13 +1527,11 @@ const desertBattle=(()=>{
     royalStatus(arena,b)
     if(b.story===2){
      const level=b.lake?.level||0
-     const surface=document.createElement('span')
-     surface.className='lakeLevel'
-     surface.style.height=(2+level*8)+'%'
+     if(level)lakeWater(arena,level)
      const status=document.createElement('span')
      status.className='royalStatus'
      status.textContent=text('수위|Water|水位')+' '+level+'/3'+(b.lake?.bound===b.round?text(' · 속박 −6| · Bound −6| · 束縛 −6'):'')
-     arena.append(surface,status)
+     arena.append(status)
     }
     if(b.pulse.hero>=50&&typeof heroArts!=='undefined'){
      const asset=heroArts.preload(id,s.armor)

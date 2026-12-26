@@ -1,9 +1,9 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chris &amp; Juliet · V5.0 v132</title>
+<title>Chris &amp; Juliet · V5.0 v133</title>
 <link rel="stylesheet" href="field/style.css?v=131">
 <body class="fieldPage"><main></main>
 <script src="status/engine.js?v=105"></script><script src="desert/layout.js"></script><script src="desert/routes.js"></script>
-<script src="adventure/journey.js?v=114"></script><script src="field/chunks.js?v=100"></script><script src="field/density.js?v=100"></script><script src="field/nav8.js?v=100"></script><script src="field/path8.js?v=100"></script><script src="field/minimap.js?v=100"></script><script src="field/keep.js?v=105"></script><script src="field/return.js?v=100"></script><script src="field/cascade.js?v=100"></script><script src="field/water8.js?v=100"></script><script src="field/ferry.js?v=100"></script><script src="field/life8.js?v=100"></script><script src="field/light99.js?v=100"></script><script src="field/gear.js?v=114"></script><link rel="stylesheet" href="field/arts/hero.css?v=126"><script src="field/arts/hero.js?v=130"></script><script src="field/battle.js?v=132"></script><link rel="stylesheet" href="field/story/style.css?v=132"><script src="field/story/frames.js?v=132"></script><script src="field/story/script.js?v=132"></script><script src="field/story/player.js?v=132"></script><script src="field/view.js?v=114"></script>
+<script src="adventure/journey.js?v=114"></script><script src="field/chunks.js?v=100"></script><script src="field/density.js?v=100"></script><script src="field/nav8.js?v=100"></script><script src="field/path8.js?v=100"></script><script src="field/minimap.js?v=100"></script><script src="field/keep.js?v=105"></script><script src="field/return.js?v=100"></script><script src="field/cascade.js?v=100"></script><script src="field/water8.js?v=100"></script><script src="field/ferry.js?v=100"></script><script src="field/life8.js?v=133"></script><script src="field/light99.js?v=100"></script><script src="field/gear.js?v=114"></script><link rel="stylesheet" href="field/arts/hero.css?v=133"><script src="field/arts/hero.js?v=133"></script><script src="field/battle.js?v=133"></script><link rel="stylesheet" href="field/story/style.css?v=133"><script src="field/story/frames.js?v=132"></script><script src="field/story/script.js?v=132"></script><script src="field/story/player.js?v=133"></script><script src="field/view.js?v=133"></script>
 <script>
 const params=new URLSearchParams(location.search),locale=params.get('lang')
 document.documentElement.lang=['en','ja'].includes(locale)?locale:'ko'
@@ -11,6 +11,8 @@ let player=params.get('actor')
 if(!player)try{player=localStorage.getItem('cj.v5.welcome.1')}catch{}
 const village=()=>location.assign('./?lang='+document.documentElement.lang)
 const actor=player==='juliet'?'juliet':'chris'
-if(params.has('passion')||params.get('story')==='1')storyTest(document.querySelector('main'),actor);else{openField(document.querySelector('main'),actor,village,village,r8Spots[params.get('test')],params.get('quality')==='standard',params.get('sky'))
+if(params.get('story')==='1'&&params.get('oasis')==='1'&&!params.has('passion')){
+ openField(document.querySelector('main'),actor,village,village,r8Spots.tide,false,'night',true)
+}else if(params.has('passion')||params.get('story')==='1')storyTest(document.querySelector('main'),actor);else{openField(document.querySelector('main'),actor,village,village,r8Spots[params.get('test')],params.get('quality')==='standard',params.get('sky'))
 document.querySelector('.rBack').onclick=()=>document.querySelector('.rHome').click()}
 </script></body></html>

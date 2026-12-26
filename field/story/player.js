@@ -1,5 +1,5 @@
 'use strict'
-function storyPlayer(host,id,storage,night,done,trial=false){
+function storyPlayer(host,id,storage,night,done,trial=false,field=false){
  const {t,script,names,role,locations,area}=desertStory
  const read=()=>journey.read(id,storage)
  const panel=document.createElement('div')
@@ -77,10 +77,12 @@ function storyPlayer(host,id,storage,night,done,trial=false){
    }
    buttons.push([last,'next'])
   }
+  const shore=field&&r===2&&phase==='start'&&i===0
+  panel.classList.toggle('shoreQuestion',shore)
   panel.innerHTML='<canvas></canvas><div class="cineText" aria-live="polite"><b></b><p></p><footer></footer></div>'
   host.append(panel)
   panel.classList.toggle('lakeTalk',r===2&&phase==='start'&&frame.startsWith('ghost.in.')&&i>0)
-  storyArt.paint(panel.firstChild,frame)
+  if(!shore)storyArt.paint(panel.firstChild,frame)
   panel.querySelector('b').textContent=t(speaker)
   panel.querySelector('p').textContent=t(line)
   for(const [label,action] of buttons){
@@ -94,6 +96,7 @@ function storyPlayer(host,id,storage,night,done,trial=false){
       const current=read()
       if(JSON.stringify(current.scene)!==JSON.stringify(c)||current.duel)return
       desertStory.step(current,id,action,night())
+      if(field&&r===2&&current.scene?.phase==='echo')delete current.scene
       if(action==='echo'||action==='throne')desertStory.begin(current,action==='echo'?2:3,id,night())
       storage.setItem(journey.key(id),JSON.stringify(current))
       return r===2&&phase==='start'&&action==='next'&&!!current.duel
@@ -153,6 +156,9 @@ function storyTest(host,id){
      host.replaceChildren()
      host.dataset.armor='dragon'
      return desertBattle.open(host,id,menu,0,0,()=>r===2||r===3,{story:r})
+    }
+    if(r===2&&!pulseTest){
+     return openField(host,id,menu,menu,r8Spots.tide,false,'night',true)
     }
     const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
     const state=journey.read(id,storage)
