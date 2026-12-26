@@ -900,26 +900,34 @@ const desertBattle=(()=>{
   draw(start)
   return el
  }
- // All six poses share a centered footprint. Restore the breath sprite before the next action.
- let wyrmFrames
- function prepareWyrm(){
-  wyrmFrames??=Array.from({length:6},(_,i)=>{
-   const img=new Image()
-   img.src='field/motion/boss/wyrm-'+i+'.webp'
-   return img
-  })
-  return Promise.allSettled(wyrmFrames.map(img=>img.decode()))
+ // Preload only the current royal's six drawings. Hold the original sprite
+ // between turns, including the prince's two subsequent breath attacks.
+ const royalFrames=new Map()
+ function prepareRoyal(key){
+  if(!royalFrames.has(key)){
+   const frames=Array.from({length:6},(_,i)=>{
+    const img=new Image()
+    img.src='field/motion/boss/'+key+'-'+i+'.webp'
+    return img
+   })
+   royalFrames.set(key,frames)
+  }
+  return Promise.allSettled(royalFrames.get(key).map(img=>img.decode()))
  }
- async function starfall(foe){
-  const home=foe.src,start=performance.now()
+ async function royalPoses(foe,key,poses,finish){
+  const home=foe.src,start=performance.now(),frames=royalFrames.get(key),scale=foe.style.scale
   try{
-   for(const [at,index] of [[100,0],[430,1],[705,2],[1050,3],[1480,4],[1850,5],[2370,2],[2700,0]]){
+   for(const [at,index] of poses){
     await pause(Math.max(0,start+at-performance.now()))
     if(!foe.isConnected)return
-    if(wyrmFrames?.[index].naturalWidth)foe.src=wyrmFrames[index].src
+    if(frames?.[index].naturalWidth){
+     // Allow for the headroom around the extended spear and the wing tips.
+     if(key==='skywing')foe.style.scale='1.18'
+     foe.src=frames[index].src
+    }
    }
-   await pause(Math.max(0,start+2940-performance.now()))
-  }finally{foe.src=home}
+   await pause(Math.max(0,start+finish-performance.now()))
+  }finally{foe.src=home;foe.style.scale=scale}
  }
  async function animateFoe(box,k,n,reaction){
   const arena=box.querySelector('.fightArena'),[hero,foe]=arena.querySelectorAll('img')
@@ -979,17 +987,24 @@ const desertBattle=(()=>{
     const sky=add('royalSky '+(sun?'sunset':'azure'))
     run(sky,[{opacity:0},{opacity:1,offset:.27},{opacity:.65,offset:.78},{opacity:0}],duration)
     if(sun){
-     track([[0,0,0],[.12,3,5,5],[.29,-9,-35,-9],[.39,-40,-4,-22],[.56,-39,-14,0],[.74,-32,-8,-10],[1,0,0]],duration)
-     for(const side of [-1,1]){
-      const wing=add('sunWing')
-      wing.style.backgroundImage='url(field/motion/boss/awaken0.webp)'
-      wing.style.clipPath=side<0?'polygon(0 0,44% 0,35% 100%,0 100%)':'polygon(56% 0,100% 0,100% 100%,65% 100%)'
-      run(wing,[{opacity:0},{opacity:1,transform:'rotate('+side*49+'deg) translateX('+(-side*19)+'%)'},{opacity:0,transform:'translateY(-32%) scale(1.2)'}],825)
+     const [land,lift,cast]=impactTimes.oath0
+     jobs.push(royalPoses(foe,'skywing',[
+      [90,0],[350,1],[615,2],[855,3],[land,4],[lift-40,5],
+      [1720,2],[cast,5],[2300,1]
+     ],2540))
+     track([[0,0,0],[.10,2,0],[.15,1,-4],[.25,-8,-23],[.31,-12,-25],
+      [.36,-24,-19],[land/duration,-38,0],[.48,-38,0],[lift/duration,-33,-5],
+      [.65,-31,-13],[cast/duration,-30,-2],[.81,-27,-3],[.89,-11,-11],[.96,0,0],[1,0,0]],duration)
+     for(const [i,at] of impactTimes.oath0.entries()){
+      const x=i===0?49:57
+      for(let j=0;j<8;j++){
+       const offset=j-3.5
+       effect('star',2.3,[[x,86,.25],[x+offset*2,73-j%3*6,.95],[x+offset*4,58-j%3*11,0]],at+j*9,350,gold)
+      }
      }
-     effect('blade',22,[[66,19,.35,-138],[57,39,1,-150],[50,81,1,-172],[50,89,.6,-180]],760,505,gold)
      effects.push(royalFire(arena,'pillars',guard))
     }else{
-     jobs.push(starfall(foe))
+     jobs.push(royalPoses(foe,'wyrm',[[100,0],[430,1],[705,2],[1050,3],[1480,4],[1850,5],[2370,2],[2700,0]],2940))
      track([[0,0,0],[.12,3,0],[.18,4,-3],[.31,6,-28],[.35,6,-30],[.43,-33,-19],[.49,-70,0],[.54,-69,1],[.63,-62,0],[.75,-58,0],[.82,-47,-21],[.9,-6,0],[1,0,0]],duration)
      for(let i=0;i<8;i++)effect('shard',4,[[76-i,18,.1,45],[58-i*2,42,1,45],[38-i,84,.2,45]],1000+i*26,445,blue)
      burst(27,83,1480,16,'shard')
@@ -1142,13 +1157,14 @@ const desertBattle=(()=>{
    arena.dataset.awake=i
    if(i===3)fireMantle(arena)
    else if(i===1&&awakened(b)){
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)box.turnReady.push(prepareWyrm())
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)box.turnReady.push(prepareRoyal('wyrm'))
     const img=new Image()
     img.src='field/motion/boss/awaken1.webp'
     const actions=box.querySelector('.fightActions')
     actions.inert=true
     box.turnReady.push(img.decode().catch(()=>{}).then(()=>shiftPrince(foe,true)).finally(()=>{actions.inert=false}))
    }else if(i<2){
+    if(i===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)box.turnReady.push(prepareRoyal('skywing'))
     foe.classList.add('ascended')
     foe.src='field/motion/boss/awaken'+i+'.webp'
     box.turnReady.push(foe.decode().catch(()=>{}))

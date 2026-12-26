@@ -289,7 +289,7 @@
 @keyframes jetShimmer{to{transform:scaleY(.79) skewX(4deg);filter:brightness(1.25)}}
 
 /* 13G-5 · Current conditions only. The move name appears on contact. */
-.r6 .royalStatus,.r6 .cinders,.r6 .sunWing,.r6 .royalWave,.r6 .royalSky,.r6 .fightArena.parrying:after{position:absolute;pointer-events:none}
+.r6 .royalStatus,.r6 .cinders,.r6 .royalWave,.r6 .royalSky,.r6 .fightArena.parrying:after{position:absolute;pointer-events:none}
 .r6 .royalStatus{left:1%;top:2%;border:1px solid #ffc873;border-radius:9px;background:#331a22df;color:#fff2bc;padding:3px 7px;font:700 clamp(10px,1.6cqw,14px)/1.2 system-ui}
 .r6 [data-range] .royalStatus{background:#122944e8;border-color:#98f5ff;color:#d7ffff}
 .r6 .fightArena[data-range=far] img+img{translate:12% 0}
@@ -300,7 +300,6 @@
 .r6 .royalSky{inset:0;background:radial-gradient(ellipse,#ff58001c,#720000bd);mix-blend-mode:multiply}
 .r6 .royalSky.azure{background:linear-gradient(#091366c7,#47dfff26)}
 .r6 .fightArena .royalLine{left:36%;top:14%;opacity:0}
-.r6 .sunWing{width:47%;height:70%;bottom:5%;left:51.5%;background:center bottom/contain no-repeat;opacity:0;transform-origin:center}
 .r6 .royalWave{left:3%;width:76%;bottom:6%;height:22%;border:5px double #ecffff;border-radius:50%;box-shadow:0 0 13px #009dff,inset 0 0 18px #33f7ff;opacity:0}
 @media(prefers-reduced-motion:reduce){.r6 .cinders i{animation-play-state:paused}}
 
