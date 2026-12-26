@@ -303,3 +303,25 @@
 @keyframes royalFlame{0%{transform:skewX(-9deg) scale(.9,.7)}40%{transform:skewX(7deg) scale(1.06,1.12)}75%{transform:skewX(-4deg) scale(.86,.94)}100%{transform:skewX(11deg) scale(.8,1.24)}}
 @keyframes royalAsh{from{opacity:0}25%{opacity:1}to{translate:9px calc(-.56 * var(--body));opacity:0}}
 @keyframes jetShimmer{to{transform:scaleY(.79) skewX(4deg);filter:brightness(1.25)}}
+
+/* 13G-5 · Current conditions only. The move name appears on contact. */
+.r6 .royalStatus,.r6 .lanceRange,.r6 .cinders,.r6 .lavaBed,.r6 .royalCrack,.r6 .sunPillar,.r6 .sunWing,.r6 .royalWave,.r6 .royalSky,.r6 .fightArena.parrying:after{position:absolute;pointer-events:none}
+.r6 .royalStatus{left:1%;top:2%;border:1px solid #ffc873;border-radius:9px;background:#331a22df;color:#fff2bc;padding:3px 7px;font:700 clamp(10px,1.6cqw,14px)/1.2 system-ui}
+.r6 [data-range] .royalStatus{background:#122944e8;border-color:#98f5ff;color:#d7ffff}
+.r6 .lanceRange{left:37%;width:26%;bottom:9%;height:6px;background:repeating-linear-gradient(90deg,#dafcff 0 2px,transparent 2px 10%);border-bottom:2px solid #70faff;filter:drop-shadow(0 0 3px #009fff)}
+.r6 [data-range=far] .lanceRange{width:33%}
+.r6 .fightArena[data-range=far] img+img{translate:12% 0}
+.r6 .fightArena.parrying:after{content:'';right:27%;top:30%;height:56%;width:11%;border-left:6px double #c8ffff;border-radius:50%;filter:drop-shadow(0 0 5px #00bfff)}
+.r6 .cinders{left:25%;top:53%;width:var(--body);height:var(--body);translate:-50% -50%}
+.r6 .cinders i{position:absolute;left:49%;top:0;width:7%;aspect-ratio:1;border-radius:80% 0 80% 50%;background:#fff3a0;box-shadow:0 0 0 2px #ff9325,0 0 8px 4px #ff4318;transform-origin:50% 700%;animation:emberOrbit 2.1s linear infinite}
+@keyframes emberOrbit{to{transform:rotate(360deg)}}
+.r6 .lavaBed,.r6 .royalCrack{left:10%;width:30%;bottom:2%;height:10%;background:linear-gradient(#ff4a00,#fffcb6,#ff3200);clip-path:polygon(0 60%,22% 36%,16% 2%,38% 34%,48% 0,61% 41%,82% 8%,74% 42%,100% 58%,69% 64%,80% 89%,54% 68%,33% 90%,42% 60%);filter:brightness(1.3)}
+.r6 .royalCrack{width:70%;height:15%}
+.r6 .royalSky{inset:0;background:radial-gradient(ellipse,#ff58001c,#720000bd);mix-blend-mode:multiply}
+.r6 .royalSky.azure{background:linear-gradient(#091366c7,#47dfff26)}
+.r6 .fightArena .royalLine{left:36%;top:14%;opacity:0}
+.r6 .sunWing{width:47%;height:70%;bottom:5%;left:51.5%;background:center bottom/contain no-repeat;opacity:0;transform-origin:center}
+.r6 .sunPillar{height:94%;bottom:2%;width:14%;translate:-50% 0;transform-origin:50% 100%;color:#ff4208;opacity:0;filter:drop-shadow(0 0 9px #ffb400);mix-blend-mode:normal}
+.r6 .sunPillar svg{width:100%;height:100%}
+.r6 .royalWave{left:3%;width:76%;bottom:6%;height:22%;border:5px double #ecffff;border-radius:50%;box-shadow:0 0 13px #009dff,inset 0 0 18px #33f7ff;opacity:0}
+@media(prefers-reduced-motion:reduce){.r6 .cinders i{animation-play-state:paused}}

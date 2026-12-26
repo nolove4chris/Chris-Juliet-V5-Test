@@ -82,7 +82,7 @@ function storyTest(host,id){
  const {t,route,names,heroes,locations,begin}=desertStory
  const lab=new URLSearchParams(location.search).get('motion')==='1'
  const pulseTest=new URLSearchParams(location.search).has('passion')
- let mode=new URLSearchParams(location.search).get('passion')==='hero'?5:2
+ let mode=({hero:5,royal:0,boss:3})[new URLSearchParams(location.search).get('passion')]??2
  let suit='dragon',hand='main'
  function menu(){
   host.innerHTML='<section class="cineMenu"><header>Chris & Juliet　·　V5.0　/　13E</header><nav></nav><article></article><small></small></section>'
@@ -95,7 +95,7 @@ function storyTest(host,id){
   for(const who of Object.keys(heroes))add('nav',t(heroes[who]),()=>{id=who;menu()},who===id)
   for(const l of ['ko','en','ja'])add('nav',({ko:'한국어',en:'EN',ja:'日本語'})[l],()=>{document.documentElement.lang=l;menu()},document.documentElement.lang===l)
   if(pulseTest){
-   host.querySelector('header').textContent='Chris & Juliet　·　13G-4C　/　'+t('열정|Passion|情熱')
+   host.querySelector('header').textContent='Chris & Juliet　·　13G-5　/　'+t('열정|Passion|情熱')
    const options=document.createElement('nav');options.className='heatOptions'
    host.querySelector('article').before(options)
    ;['열정 0|Start at 0|情熱 0','열정 50|Start at 50|情熱 50','동시 완충|Both ready|両者満タン','보스 완충|Boss ready|ボス満タン','일반전|Normal battle|通常戦','주인공 완충|Hero ready|主人公満タン'].forEach((v,i)=>add('.heatOptions',t(v),()=>{mode=i;menu()},mode===i))
