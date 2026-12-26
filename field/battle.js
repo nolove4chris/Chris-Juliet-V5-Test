@@ -916,7 +916,7 @@ const desertBattle=(()=>{
    if(b.pulse&&!end){
     mountPassion(box,arena,b,id,a)
     if(b.pulse.hero>=50&&typeof heroArts!=='undefined'){
-     const asset=heroArts.preload(id)
+     const asset=heroArts.preload(id,s.armor)
      if(b.pulse.hero===100)box.turnReady.push(Promise.race([asset.decode().catch(()=>{}),pause(1800)]))
     }
    }
@@ -987,7 +987,7 @@ const desertBattle=(()=>{
        const fatal=n<0&&(who?r.end==='lose':r.end==='win')&&hp[who?0:1]<=-n
        if(k==='super'&&typeof heroArts!=='undefined'){
         const recovery=r.events.find(ev=>ev[1]==='starlight')?.[2]||0
-        await heroArts.present({box,parts,heal:recovery,brace:reaction==='brace',lethal:fatal,tick,pose:bossPose,name:artName(id),lang:lang()})
+        await heroArts.present({box,night:arenaPath(zoneAtStart,true),parts,heal:recovery,brace:reaction==='brace',lethal:fatal,tick,pose:bossPose,name:artName(id),lang:lang()})
        }else await motion(box,k,n,reaction,!!who,crit,heal,mp,fatal,parts,tick)
        if(k.startsWith('oath')&&!fatal){
         arena.querySelector('img+img').src=bossPath(b.story,0)

@@ -95,7 +95,7 @@ function storyTest(host,id){
   for(const who of Object.keys(heroes))add('nav',t(heroes[who]),()=>{id=who;menu()},who===id)
   for(const l of ['ko','en','ja'])add('nav',({ko:'한국어',en:'EN',ja:'日本語'})[l],()=>{document.documentElement.lang=l;menu()},document.documentElement.lang===l)
   if(pulseTest){
-   host.querySelector('header').textContent='Chris & Juliet　·　13G-4B　/　'+t('열정|Passion|情熱')
+   host.querySelector('header').textContent='Chris & Juliet　·　13G-4C　/　'+t('열정|Passion|情熱')
    const options=document.createElement('nav');options.className='heatOptions'
    host.querySelector('article').before(options)
    ;['열정 0|Start at 0|情熱 0','열정 50|Start at 50|情熱 50','동시 완충|Both ready|両者満タン','보스 완충|Boss ready|ボス満タン','일반전|Normal battle|通常戦','주인공 완충|Hero ready|主人公満タン'].forEach((v,i)=>add('.heatOptions',t(v),()=>{mode=i;menu()},mode===i))
