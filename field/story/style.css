@@ -52,3 +52,10 @@
 .r6 .lostPrince{opacity:0;left:55%;width:40%;background:url(../motion/boss/prince-0.webp) center 40% / contain no-repeat;filter:brightness(0) drop-shadow(0 0 7px #ffd480);z-index:0}
 .r6 .royalRuin{position:absolute;left:75%;top:15%;width:7%;pointer-events:none;z-index:4;transform:translateX(-50%)}
 .r6 .royalRuin span{position:absolute;inset:0;opacity:0;filter:drop-shadow(0 0 4px #ff8921)}
+.r6 .roseCount{position:absolute;left:2%;top:3%;padding:.23em .72em;border-radius:2em;background:#350d36db;border:1px solid #ffbf92;color:#fff2df;font:bold clamp(11px,1.6vmin,15px) sans-serif;pointer-events:none}
+.r6 .roseFx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.r6 .roseGlass{position:absolute;top:24%;translate:-50% 0;height:63%;width:13%;border-radius:50%;border:3px double #ffead7;background:linear-gradient(115deg,#efa9ff88 22%,#fff9 23% 29%,#995eff33 30%),url(../motion/boss/velvet-7.webp) center/auto 86% no-repeat,#542689ac;box-shadow:inset 0 0 14px #e5aaff,0 0 12px #d75cff;overflow:hidden;pointer-events:none}
+.r6 .roseGlass svg{width:100%;height:100%}
+.r6 .rosePulse{position:absolute;top:46%;width:10cqh;height:10cqh;translate:-50% -50%;background:radial-gradient(#fff9,#ff005b66 35%,transparent 70%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.r6 .rosePulse{animation:roseBeat 1.45s infinite}}
+@keyframes roseBeat{0%,32%,65%,100%{scale:.72;opacity:.28}16%,48%{scale:1.35;opacity:1}}

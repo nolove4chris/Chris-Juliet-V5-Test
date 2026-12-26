@@ -203,6 +203,10 @@ function storyTest(host,id){
      if(mode!==4){
       state.scene={phase:'retry',r,i:0}
       desertStory.step(state,id,'retry',true)
+      if(r>=4&&mode===3){
+       state.duel.rose={contracts:2}
+       state.duel.hp-=45
+      }
       const gems=new URLSearchParams(location.search).get('gems')
       if(r===3&&mode===3&&/^[0-3]$/.test(gems))state.duel.crown={gems:Number(gems)}
       if(mode===2||mode===5)state.duel.pulse.hero=100
@@ -222,7 +226,9 @@ function storyTest(host,id){
   host.querySelector('small').textContent=pulseTest?t('연습 전용 · 기록에 저장되지 않아요. 새로고침하면 목록으로 돌아갑니다.|Practice only · No save changes. Reload to return.|練習専用・保存なし。再読み込みで一覧に戻ります。'):lab?t('보스를 선택하고 기술을 눌러 동작을 확인하세요. 히어로를 바꾸면 상대가 달라져요.|Pick a boss, then a move. Switch heroes to see the other dragon.|ボスを選び、技を押すと動作を確認できます。主人公によって竜の相手が変わります。'):t('야간 전투 테스트 · 장비와 왕좌 입장용 손수건 제공 · 탐험 기록에 저장되지 않아요.|Night test · Gear and throne access provided · No changes to your save.|夜間テスト・装備と玉座用のハンカチを支給・冒険記録には保存されません。')
  }
  menu()
- if(new URLSearchParams(location.search).get('king')==='1'&&(!pulseTest||mode!==4))
+ if(new URLSearchParams(location.search).get('cave')==='1'&&(!pulseTest||mode!==4))
+  host.querySelectorAll('article button')[3].click()
+ else if(new URLSearchParams(location.search).get('king')==='1'&&(!pulseTest||mode!==4))
   host.querySelectorAll('article button')[2].click()
  if(!pulseTest&&!lab&&new URLSearchParams(location.search).get('oasis')==='1')
   host.querySelectorAll('article button')[1].click()

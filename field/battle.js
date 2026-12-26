@@ -53,6 +53,22 @@ const desertBattle=(()=>{
   if(drain)return 'breath'
   return level&&b.round>=(q.locks||0)?'locks':'rain'
  }
+ const roseSkills=['debt','glass','penalty','briar']
+ Object.assign(moves,{
+  debt:[16,'m','장밋빛 차용증|Rose IOU|薔薇色の借用書'],
+  glass:[0,'s','거울 속의 나|Mirror Self|鏡の中の私'],
+  penalty:[14,'m','달콤한 위약금|Sweet Penalty|甘い違約金'],
+  briar:[22,'p','가시 돋친 포옹|Thorned Embrace|棘の抱擁'],
+  release:[0,'s','대가 없는 사랑|Love Without a Price|無償の愛']
+ })
+ function roseMove(b,mp){
+  const q=b.rose||{},r=b.round
+  const broken=q.broken===r,ready=r>=(q.thornsAt||0)
+  if(broken&&ready&&b.hp*2<=b.pulse.max)return 'briar'
+  if(q.contracts>=2)return 'penalty'
+  if(q.contracts&&q.mirror!==r&&r>=(q.glassAt||0))return 'glass'
+  return ready&&(broken||mp<8)?'briar':'debt'
+ }
  const crownSkills=['edict','axe','court','flurry']
  Object.assign(moves,{
   edict:[0,'s','황금 칙령|Golden Edict|黄金の勅令'],
@@ -109,12 +125,13 @@ const desertBattle=(()=>{
   let special=false,weak=false
   for(const [enemy,k,n,,,reaction] of events){
    if(enemy){
-    if(k==='ash'||k==='depth'||k==='riposte'||k==='embers')continue
+    if(k==='release'||k==='ash'||k==='depth'||k==='riposte'||k==='embers')continue
     const cast=k.startsWith('oath')
     if(cast){p.foe=0;special=true}
     else if(boss)p.foe+=moves[k][0]?(n<0?20:0):15
     if(n<0)p.hero+=10+(t==='guard'?10:0)
    }else{
+    if(reaction==='absorb')continue
     if(k==='super'){p.hero=0;weak=p.actor==='chris'}
     else if(k!=='starlight'&&t!=='escape')p.hero+=n<0?25:10
     if(boss&&n<0){
@@ -197,9 +214,10 @@ const desertBattle=(()=>{
   }
   if(node.textContent)arena.append(node)
  }
- function nextMove(b){
+ function nextMove(b,mp=Infinity){
   if(dragonForm(b))return 'wyrm'
   if(awakened(b))return 'oath'+Math.min(b.story,4)
+  if(b.story>=4&&b.pulse)return roseMove(b,mp)
   if(b.story===3&&b.pulse)return kingMove(b)
   if(b.story===2)return b.pulse?lakeMove(b):['wave','siphon','bubble'][(b.round-1)%3]
   if(b.pulse&&royalSkills[b.story])return royalMove(b)
@@ -207,7 +225,7 @@ const desertBattle=(()=>{
   if(!b.cycle&&legacy[b.type])return legacy[b.type][(b.round-1)%legacy[b.type].length]
   return pattern[(b.round-1+(b.offset||0))%pattern.length]
  }
- const impactTimes={axe:[680],court:[810],flurry:[355,700,1020],ash:[235],oath2:[1720,2080],depth:[300],breath:[480],oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
+ const impactTimes={debt:[540],glass:[440],penalty:[550,885],briar:[700],oath4:[1530],release:[180],axe:[680],court:[810],flurry:[355,700,1020],ash:[235],oath2:[1720,2080],depth:[300],breath:[480],oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
  const contactTime=k=>impactTimes[k]?.[0]??(moves[k][1]==='m'?(k==='shards'?445:505):moves[k][1]==='s'?390:320)
  const typeText=k=>({m:['마법','Magic','魔法'],p:['물리','Physical','物理'],s:['특수','Special','特殊']})[moves[k][1]][lang()]
  const description=(k,r)=>moveName(k,r)+' · '+(k.startsWith('oath')?text('오의|Super Move|奥義'):typeText(k))+(moves[k][3]>1&&!k.startsWith('oath')?' ×'+moves[k][3]:'')
@@ -271,7 +289,22 @@ const desertBattle=(()=>{
    if(b.story===3&&b.pulse)e.agility+=2*(3-gems(b))
    let end=''
    const crown=b.story===3&&b.pulse?(b.crown??={gems:3}):null
-   const move=nextMove(b),[base,category,,strikes=1]=moves[move]
+   const move=nextMove(b,s.mp),[base,category,,strikes=1]=moves[move]
+   const rose=b.story>=4&&b.pulse?(b.rose??={contracts:0}):null
+   const mirror=rose?.mirror===b.round
+   const diminished=rose?.wound===b.round
+   // Reserve the chosen spell cost even when the boss wins initiative.
+   let reserved=journey.skills[t]?.cost||0
+   function mana(delta){
+    const change=Math.max(reserved-s.mp,Math.min(delta,s.maxMp-s.mp))
+    s.mp+=change;return change
+   }
+   if(mirror&&t==='attack'){
+    rose.contracts=Math.max(0,rose.contracts-1)
+    rose.broken=b.round+1
+    events.push([1,'release',0,false,0,'',mana(5),[]])
+   }
+   if(mirror)delete rose.mirror
    const raw=base+(move==='axe'&&crown.guarded?6:0)
    const hits=move==='flurry'&&!crown.gems?3:strikes
    const ward=move==='brace'||move==='edict'
@@ -290,6 +323,13 @@ const desertBattle=(()=>{
    function strike(){
     if(awakened(b)){
      castBoss(b,s,a,events,blocked)
+     if(rose){
+      const theft=blocked?0:Math.max(0,-mana(-5*rose.contracts))
+      const recover=Math.min(e.hp-b.hp,theft*2)
+      const event=events[events.length-1]
+      event[6]=-theft;event[4]=recover;b.hp+=recover
+      rose.contracts=0;delete rose.mirror
+     }
      if(crown)spend(3)
      if(lake)b.lake={level:0}
      if(b.story===0){q.sparks=0;q.fire=0}
@@ -297,8 +337,9 @@ const desertBattle=(()=>{
      if(!s.hp)end='lose'
      return
     }
+    const count=move==='penalty'?rose.contracts:hits
     const kind=category==='m'?'magic':'physical'
-    const [damage,reaction,critical=false]=resolveHit(journey.incoming(b.pulse?.weak?Math.floor(raw*.75):raw,move==='pierce'&&!blocked?{...a,defense:a.defense/2}:a,kind),hits,a,e,blocked,random)
+    const [damage,reaction,critical=false]=resolveHit(journey.incoming(b.pulse?.weak?Math.floor(raw*.75):raw,move==='pierce'&&!blocked?{...a,defense:a.defense/2}:a,kind),count,a,e,blocked,random)
     const dmg=Math.min(damage,s.hp);s.hp-=dmg
     if(lake){
      if(move!=='rain')lake[move]=b.round+2
@@ -325,12 +366,31 @@ const desertBattle=(()=>{
     }
     const restored=Math.min(e.hp-b.hp,regen|| (move==='bloom'?10:move==='siphon'?Math.ceil(dmg/2):0))
     b.hp+=restored
-    const impacts=splitDamage(damage,hits,dmg)
-    events.push([1,move,-dmg,critical,restored,reaction,0,impacts])
+    let energy=0
+    if(rose){
+     if(move==='debt'&&!blocked&&dmg){
+      energy=mana(-4)
+      if(energy<0)rose.contracts=Math.min(2,rose.contracts+1)
+     }else if(move==='glass'){
+      rose.mirror=b.round+1;rose.glassAt=b.round+3
+     }else if(move==='penalty'){
+      rose.contracts=0
+      if(blocked)energy=mana(4)
+     }else if(move==='briar'){
+      rose.thornsAt=b.round+2
+      if(!blocked&&dmg)rose.wound=b.round+1
+     }
+    }
+    const impacts=splitDamage(damage,count,dmg)
+    events.push([1,move,-dmg,critical,restored,reaction,energy,impacts])
     if(!s.hp)end='lose'
    }
    function act(){
     if(t==='super'){
+     if(rose&&id==='juliet'){
+      if(rose.wound>=b.round)delete rose.wound
+      else rose.contracts=Math.max(0,rose.contracts-1)
+     }
      if(lake&&id==='juliet')delete lake.bound
      castHero(id,b,s,a,events,ward)
      if(!b.hp)end='win'
@@ -346,9 +406,9 @@ const desertBattle=(()=>{
      s.mp+=amount;events.push([0,t,amount]);return
     }
     const c=journey.skills[t]
-    if(c)s.mp-=c.cost
+    if(c){s.mp-=c.cost;reserved=0}
     if(c?.kind==='heal'||journey.catalog[t]?.heal){
-     const amount=Math.min(s.max-s.hp,c?journey.power(t,a):journey.catalog[t].heal)
+     const amount=Math.min(s.max-s.hp,Math.floor((c?journey.power(t,a):journey.catalog[t].heal)/(diminished?2:1)))
      if(!c)s.items[t]--
      s.hp+=amount;events.push([0,t,amount]);return
     }
@@ -356,6 +416,7 @@ const desertBattle=(()=>{
      lake.level=Math.max(0,lake.level-1)
      delete lake.bound
     }
+    if(mirror&&spell){events.push([0,t,0,false,0,'absorb']);return}
     if(move==='mirror'&&spell){events.push([0,t,0,false,0,'reflect']);return}
     const crit=random()<.05+a.luck*.003
     const braced=ward
@@ -424,7 +485,7 @@ const desertBattle=(()=>{
   })
  }
  // Motion and effects share arena-local coordinates, including rotated phones.
-  const reactionText=r=>({reflect:text('무효|Nullified|無効'),miss:'MISS',block:['자동 방어','Auto Guard','自動防御'][lang()],guard:['방어','Guard','防御'][lang()]})[r]||''
+  const reactionText=r=>({absorb:text('흡수|Absorbed|吸収'),reflect:text('무효|Nullified|無効'),miss:'MISS',block:['자동 방어','Auto Guard','自動防御'][lang()],guard:['방어','Guard','防御'][lang()]})[r]||''
  // Split the rolled total before capping each impact at remaining HP.
  function splitDamage(total,count,cap){
   const parts=[]
@@ -451,7 +512,7 @@ const desertBattle=(()=>{
   if(events.some(e=>!e[0]&&e[5]==='brace'))return events.filter(e=>!(e[0]&&['brace','edict'].includes(e[1])))
   const guard=events.find(([who,k])=>!who&&k==='guard')
   if(!guard||!events.some(e=>e[5]==='guard'))return events
-  return events.filter(e=>e!==guard).map(e=>e[5]==='guard'?[...e.slice(0,6),guard[2],e[7]]:e)
+  return events.filter(e=>e!==guard).map(e=>e[5]==='guard'?[...e.slice(0,6),guard[2]+(e[6]||0),e[7]]:e)
  }
  async function dissolve(arena,foe,reduced){
   const jobs=[],dust=document.createElement('div')
@@ -731,15 +792,17 @@ const desertBattle=(()=>{
   const guard=reaction==='block'||reaction==='guard'
   const braced=!enemy&&reaction==='brace'
   const tint=braced||guard?'#9efaff':reaction==='miss'?'#fff':n>0?'#a1ffb1':critical?'#ffdc53':'#fff4dc'
-  if(mp)number(19,'+'+mp+' MP','#96ffff',0)
+  const mpAt=k==='oath4'?1950:k==='debt'?800:k==='release'?180:k==='penalty'?885:0
+  const hpAt=k==='oath4'?2180:k==='breath'?910:k==='siphon'?800:400
+  if(mp)number(18,(mp>0?'+':'')+mp+' MP',mp<0?'#f7a3ff':'#96ffff',mpAt)
   const gap=k==='shards'?110:170
   const when=(delay,fn)=>jobs.push((async()=>{if(!reduced)await pause(delay);fn()})())
   const impacts=parts.length?parts.map(v=>-v):[n||0]
   const impactAt=i=>meteor?.[i]??impactTimes[k]?.[i]??(contact+i*gap)
   const tail=(meteor?.at(-1)??impactAt(impacts.length-1))-contact
-  if(restored)when(k==='breath'?910:k==='siphon'?800:400,()=>tick(1,restored))
-  if(mp)when(0,()=>tick(0,0,mp))
-  if(restored)number(76,'+'+restored+' HP','#83ffc9',k==='breath'?910:k==='siphon'?800:400)
+  if(restored)when(hpAt,()=>tick(1,restored))
+  if(mp)when(mpAt,()=>tick(0,0,mp))
+  if(restored)number(76,'+'+restored+' HP','#83ffc9',hpAt)
   impacts.forEach((amount,i)=>{
    const at=impactAt(i)
    when(at,()=>tick(k==='guard'||enemy||amount>0?0:1,k==='guard'?0:amount,k==='guard'?amount:0))
@@ -764,7 +827,8 @@ const desertBattle=(()=>{
    }
    if(reduced){await Promise.allSettled(jobs);if(lethal&&!enemy&&!arena.dataset.story)await dissolve(arena,foe,true);return}
    if(enemy){
-    if(crownSkills.includes(k)||k==='oath3'||k==='ash')jobs.push(kingArts.perform(arena,k,reaction,royalPoses,text,meteor))
+    if(roseSkills.includes(k)||k==='release'||k==='oath4')jobs.push(roseArts.perform(arena,k,reaction,royalPoses,text,mp,restored,parts))
+    else if(crownSkills.includes(k)||k==='oath3'||k==='ash')jobs.push(kingArts.perform(arena,k,reaction,royalPoses,text,meteor))
     else jobs.push(animateFoe(box,k,n,reaction))
     if(reaction==='miss'){
      pose(hero,['none','translate(-34%,-12%) rotate(-14deg)','translate(-39%,-7%) rotate(-7deg)','none'],535,contact-185)
@@ -820,6 +884,7 @@ const desertBattle=(()=>{
      pop(layer(62,54,15,'#fff1c2','<circle cx="50" cy="50" r="39" fill="none" stroke="white" stroke-width="5"/><path d="M0 35L45 48 0 55Z"/>'),220,255)
     }else for(let i=0;i<(k==='slash'?2:1);i++)pop(layer(65,54,24,'#ffbf38','<path d="'+(i?'M6 6Q75 24 94 92Q83 19 6 6':'M5 96Q25 22 97 5Q39 36 5 96')+'" stroke="white" stroke-width="3"/>'),270,205+i*125)
    }else play(hero,[{filter:'none'},{filter:'brightness(1.65)'},{filter:'none'}],390)
+   if(reaction==='absorb')jobs.push(roseArts.shatter(arena,contact))
    if(!enemy&&n<0&&!braced){
     if(arena.dataset.story!=null)jobs.push(sequence(foe,lethal&&arena.dataset.story==='2'?[[contact,7],[contact+260,8]]:lethal?[[contact,8]]:[[contact,arena.dataset.story==='2'?7:8],[contact+320,2],[contact+490,0]],lethal))
     else change(foe,'foe',contact,435)
@@ -1012,7 +1077,7 @@ const desertBattle=(()=>{
  const royalFrames=new Map()
  function prepareRoyal(key){
   if(!royalFrames.has(key)){
-   const frames=Array.from({length:key==='regalia'?9:6},(_,i)=>{
+   const frames=Array.from({length:key==='regalia'||key==='velvet'?9:6},(_,i)=>{
     const img=new Image()
     img.src='field/motion/boss/'+key+'-'+i+'.webp'
     return img
@@ -1029,6 +1094,7 @@ const desertBattle=(()=>{
     if(!foe.isConnected)return
     if(frames?.[index].naturalWidth){
      // Allow for the headroom around the extended spear and the wing tips.
+     if(key==='velvet')foe.style.scale=roseArts.scale(index)
      if(key==='regalia')foe.style.scale=kingArts.scale(index)
      if(key==='skywing')foe.style.scale='1.18'
      foe.src=frames[index].src
@@ -1437,8 +1503,7 @@ const desertBattle=(()=>{
    }else if(i===2){
     arena.insertAdjacentHTML('beforeend','<span class="bossAura lakeMemory" aria-hidden="true"></span>')
    }else{
-    if(i===4)foe.src=bossPath(b.story,7)
-    arena.insertAdjacentHTML('beforeend','<span class="bossAura" aria-hidden="true">'+['','','◯  °　○  ˚　◯','','♥'][i]+'</span>')
+    roseArts.ready(arena,foe)
    }
   }
  }
@@ -1593,6 +1658,10 @@ const desertBattle=(()=>{
    }
    if(!end&&(!preview||b.story!=null))heroIdle=heroTrack(arena.querySelector('img'),id,s.armor)
    box.turnReady=[...box.prepared,box.bowReady,heroIdle?.ready,b.story==null?null:prepareBoss(b.story)]
+   if(b.story>=4){
+    roseArts.mount(arena,b,text)
+    box.turnReady.push(prepareRoyal('velvet'))
+   }
    if(b.story===3)box.turnReady.push(prepareRoyal('regalia'))
    const actions=box.querySelector('.fightActions')
    if(b.pulse&&!end){
@@ -1654,7 +1723,7 @@ const desertBattle=(()=>{
        cards[target].querySelector('span').textContent='HP '+hp[target]+'/'+limits[target]+(target?'':'　MP '+mana+'/'+s.maxMp)
        cards[target].querySelector('b').style.width=100*hp[target]/limits[target]+'%'
       }
-      const planned=nextMove(b)
+      const planned=nextMove(b,s.mp)
       const stance=planned==='orbit'&&['attack','slash'].includes(t)
       for(const [who,k,n,crit,heal,reaction,mp,parts] of timeline(r.events)){
        if(!who&&stance)arena.classList.add('parrying')
@@ -1734,7 +1803,7 @@ const desertBattle=(()=>{
      rest.onclick=async()=>{await Promise.all(box.turnReady);if(!pending&&!ended)heroIdle?.resume(true)}
      actions.append(rest)
     }
-    for(const k of b.story===3?[...crownSkills,'oath3']:royalSkills[b.story]||e.pattern)add(moveName(k,b.story),()=>showcase(host,k))
+    for(const k of b.story>=4?[...roseSkills,'oath4']:b.story===3?[...crownSkills,'oath3']:royalSkills[b.story]||e.pattern)add(moveName(k,b.story),()=>showcase(host,k))
     add(['피격','Hit reaction','被弾'][lang()],async()=>{
      const log=box.querySelector('.fightLog'),msg=log.textContent
      log.textContent=hero+' · '+label.attack
@@ -1778,7 +1847,7 @@ const desertBattle=(()=>{
   const box=host.querySelector('.duel'),plan=box.querySelector('.foePlan'),log=box.querySelector('.fightLog')
   const msg=log.textContent,initial=plan.textContent
   const arena=box.querySelector('.fightArena')
-  const index=(arena.dataset.story==='3'?[...crownSkills,'oath3']:royalSkills[arena.dataset.story]||(arena.dataset.story==null?enemies[arena.dataset.type]:desertStory.enemy(+arena.dataset.story)).pattern).indexOf(k)
+  const index=(+arena.dataset.story>=4?[...roseSkills,'oath4']:arena.dataset.story==='3'?[...crownSkills,'oath3']:royalSkills[arena.dataset.story]||(arena.dataset.story==null?enemies[arena.dataset.type]:desertStory.enemy(+arena.dataset.story)).pattern).indexOf(k)
   if(index<0)return
   const turn=box.querySelector('.fightTop strong').firstChild,initialTurn=turn.data
   turn.data=initialTurn.replace(/1$/,String(index+1))
@@ -1788,7 +1857,11 @@ const desertBattle=(()=>{
   plan.textContent=description(k,arena.dataset.story);plan.className='foePlan casting '+kind
   log.textContent=description(k,arena.dataset.story)
   try{
-   if(k==='oath3'){
+   if(k==='oath4'||roseSkills.includes(k)){
+    const qty=k==='penalty'?2:1
+    const sample=splitDamage(damage*qty,qty,damage*qty)
+    await motion(box,k,-damage*qty,damage?'hurt':'',true,false,k==='oath4'?20:0,k==='debt'?-4:k==='oath4'?-10:0,false,sample)
+   }else if(k==='oath3'){
     const stats=journey.stats(arena.dataset.actor,{getItem:()=>null},Date.now(),{armor:arena.dataset.armor})
     const hits=profiles[3].map(([v,type])=>journey.incoming(v,stats,type==='m'?'magic':'physical'))
     fireMantle(arena)
@@ -1804,7 +1877,7 @@ const desertBattle=(()=>{
     await motion(box,'attack',-half,'brace')
     if(seal)await seal(false)
    }else await motion(box,k,-damage,damage?'hurt':'',true,false,k==='bloom'?10:k==='breath'?damage:k==='siphon'?Math.ceil(damage/2):0,0,false,splitDamage(damage,hits,damage))}
-  finally{if(arena.dataset.story==='3')kingArts.restore(arena);turn.data=initialTurn;plan.textContent=initial;plan.className='foePlan';log.textContent=msg}
+  finally{if(+arena.dataset.story>=4)roseArts.clear(arena);if(arena.dataset.story==='3')kingArts.restore(arena);turn.data=initialTurn;plan.textContent=initial;plan.className='foePlan';log.textContent=msg}
  }
  return {open,start,showcase,moveName,demo,resolveHit,arenaPath,play,meter,initiative,enemies,allowed,names,pick,nextMove,moves}
 })()
