@@ -18,3 +18,16 @@
 .r6 .fightArena:is([data-story="2"],[data-story="4"],[data-story="5"]) img+img{animation:spiritFloat 2s ease-in-out infinite alternate}
 @keyframes spiritFloat{from{translate:0 -1%}to{translate:0 -7%}}
 @media(prefers-reduced-motion:reduce){.r6 .fightArena[data-story] img+img{animation:none}}
+.r6 .lakeTalk,.r6 .stillLake{overflow:hidden;background:#070e27}
+.r6 .lakeTalk canvas{object-position:50% 0}
+.r6 .lakeTalk:not(.stillLake)::before{content:'';position:absolute;left:9%;top:55%;width:21%;height:4%;border-radius:50%;box-shadow:0 0 4px #bcfaff,inset 0 0 4px #c0faff;animation:lakeRipple 2.3s ease-out infinite;pointer-events:none}
+@keyframes lakeRipple{from{transform:scale(.24);opacity:0}35%{opacity:.8}to{transform:scale(1.6);opacity:0}}
+.r6 .stillLake canvas{position:absolute;inset:0;object-position:center}
+.r6 .stillLake canvas:last-of-type,.r6 .stillLake i{opacity:0}
+.r6 .stillLake i{position:absolute;bottom:14%;width:1cqh;height:1.5cqh;background:radial-gradient(at 30% 20%,white,#8bccff77);box-shadow:0 0 7px #b5efff;border-radius:55%}
+@media(prefers-reduced-motion:reduce){.r6 .lakeTalk::before{display:none}}
+.r6 .lakeLevel{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(#91faff66,#05509999);box-shadow:0 -1px 6px #baffff;border-top:1px solid #c9ffff;pointer-events:none}
+.r6 .fightArena[data-story="2"] .royalStatus{background:#092342cf;color:#dbffff;border-color:#bdfaff}
+.r6 .bossAura.lakeMemory{left:88%;top:40%;width:7%;aspect-ratio:1;border-radius:50%;border:1px solid #b0ffff;background:url(moonlit.webp) center 6%/280% auto;box-shadow:inset 0 0 9px #baffff,0 0 7px #39defc}
+.r6 .lakeMemory::before,.r6 .lakeMemory::after{content:'';position:absolute;width:40%;aspect-ratio:1;border-radius:50%;box-shadow:inset 1px 3px 6px #cffaff;top:96%;left:-360%}
+.r6 .lakeMemory::after{width:24%;left:-320%;top:154%}

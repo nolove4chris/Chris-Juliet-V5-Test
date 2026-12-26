@@ -30,6 +30,12 @@ const storyArt=(()=>{
  frames['king.light']=[path('04_King'),1150,6,513,370]
  frames['prince.face']=[path('04_Dragon_Prince'),552,6,236,238]
  frames['king.loot']=[path('04_King'),1126,692,508,139]
+ const moon=path('moonlit')
+ frames['ghost.in.2']=[moon,4,4,1246,617]
+ frames['ghost.in.3']=[moon,136,6,980,538]
+ frames['ghost.in.4']=[moon,4,4,1246,617]
+ frames['ghost.change']=[moon,4,633,1246,617]
+ frames['ghost.out.1']=frames['ghost.in.2']
  function source(id){return replacements[id]?[replacements[id]]:frames[id]}
  function paint(canvas,id){
   const [url,...rect]=source(id),im=new Image()

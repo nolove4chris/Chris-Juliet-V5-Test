@@ -10,6 +10,34 @@ function storyPlayer(host,id,storage,night,done,trial=false){
  function close(){
   closed=true;panel.remove();window.removeEventListener('storage',refresh);done()
  }
+ // Keep the final line human. Commit the duel before playing this one-shot
+ // so reloads and retries resume combat without advancing the story twice.
+ async function reveal(){
+  const canvas=panel.firstChild
+  panel.querySelector('.cineText').hidden=true
+  panel.classList.add('stillLake')
+  const next=document.createElement('canvas')
+  panel.append(next)
+  storyArt.paint(next,'ghost.change')
+  const start=performance.now()
+  while(!next.dataset.ready&&!next.hidden&&performance.now()-start<1200)
+   await new Promise(resolve=>setTimeout(resolve,28))
+  if(!next.dataset.ready)return
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(!calm){
+   for(let i=0;i<20;i++){
+    const el=document.createElement('i')
+    panel.append(el)
+    el.style.left=(6+(i*37)%89)+'%'
+    el.animate([{opacity:0},{opacity:.95,offset:.28},{opacity:0,transform:'translateY(-58cqh)'}],
+     {duration:780,delay:220+i%6*45})
+   }
+  }
+  await next.animate(calm?[{opacity:1},{opacity:1}]:[
+   {opacity:0},{opacity:0,offset:.14},{opacity:1,filter:'brightness(1.7)',offset:.32},
+   {opacity:1,filter:'brightness(1)',offset:.52},{opacity:1,filter:'brightness(1)'}],
+   {duration:calm?500:1440,fill:'forwards'}).finished.catch(()=>{})
+ }
  function refresh(e){if(!working&&e.key===journey.key(id)&&panel.isConnected)show()}
  function show(){
   if(closed)return
@@ -51,6 +79,7 @@ function storyPlayer(host,id,storage,night,done,trial=false){
   }
   panel.innerHTML='<canvas></canvas><div class="cineText" aria-live="polite"><b></b><p></p><footer></footer></div>'
   host.append(panel)
+  panel.classList.toggle('lakeTalk',r===2&&phase==='start'&&frame.startsWith('ghost.in.')&&i>0)
   storyArt.paint(panel.firstChild,frame)
   panel.querySelector('b').textContent=t(speaker)
   panel.querySelector('p').textContent=t(line)
@@ -61,13 +90,15 @@ function storyPlayer(host,id,storage,night,done,trial=false){
     if(working||!btn.isConnected)return
     working=true
     try{
-     await journey.locked(id,()=>{
+     const transform=await journey.locked(id,()=>{
       const current=read()
       if(JSON.stringify(current.scene)!==JSON.stringify(c)||current.duel)return
       desertStory.step(current,id,action,night())
       if(action==='echo'||action==='throne')desertStory.begin(current,action==='echo'?2:3,id,night())
       storage.setItem(journey.key(id),JSON.stringify(current))
+      return r===2&&phase==='start'&&action==='next'&&!!current.duel
      })
+     if(transform)await reveal().catch(()=>{})
      show()
     }catch{panel.querySelector('p').textContent=t('저장 실패. 다시 시도해 주세요.|Save failed. Try again.|保存できません。再試行してください。')}
     finally{working=false}
@@ -158,4 +189,6 @@ function storyTest(host,id){
   host.querySelector('small').textContent=pulseTest?t('연습 전용 · 기록에 저장되지 않아요. 새로고침하면 목록으로 돌아갑니다.|Practice only · No save changes. Reload to return.|練習専用・保存なし。再読み込みで一覧に戻ります。'):lab?t('보스를 선택하고 기술을 눌러 동작을 확인하세요. 히어로를 바꾸면 상대가 달라져요.|Pick a boss, then a move. Switch heroes to see the other dragon.|ボスを選び、技を押すと動作を確認できます。主人公によって竜の相手が変わります。'):t('야간 전투 테스트 · 장비와 왕좌 입장용 손수건 제공 · 탐험 기록에 저장되지 않아요.|Night test · Gear and throne access provided · No changes to your save.|夜間テスト・装備と玉座用のハンカチを支給・冒険記録には保存されません。')
  }
  menu()
+ if(!pulseTest&&!lab&&new URLSearchParams(location.search).get('oasis')==='1')
+  host.querySelectorAll('article button')[1].click()
 }

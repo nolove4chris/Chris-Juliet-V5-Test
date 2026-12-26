@@ -38,6 +38,21 @@ const desertBattle=(()=>{
   shards:[10,'m','수정 파편|Crystal Rain|水晶の雨',3],
   sting:[24,'p','꼬리 찌르기|Tail Sting|尾の一刺し']
  }
+ Object.assign(moves,{
+  rain:[17,'m','거꾸로 내리는 비|Inverted Rain|逆さ雨'],
+  locks:[20,'p','젖은 머리칼|Drenched Tresses|濡れた黒髪'],
+  breath:[25,'m','훔친 숨|Stolen Breath|奪われた息'],
+  mirror:[0,'s','빈 물거울|Empty Reflection|虚ろな水鏡'],
+  depth:[8,'s','숨의 무게|Weight of Breath|息の重み']
+ })
+ function lakeMove(b){
+  const q=b.lake||{},level=q.level||0
+  const drain=level>=2&&b.round>=(q.breath||0)
+  if(drain&&(level===3||b.hp*2<=b.pulse.max))return 'breath'
+  if(level>=2&&b.round>=(q.mirror||0))return 'mirror'
+  if(drain)return 'breath'
+  return level&&b.round>=(q.locks||0)?'locks':'rain'
+ }
  const pools=[[2,1],[3,2],[3,5],[1,4],[4,3],[5,7],[6,4],[6,0],[7,5],[7,1],[3,5],[3,5],[0,1],[0,1]]
  function pick(zone,r){
   const [main,other]=pools[zone]||pools[12]
@@ -77,7 +92,7 @@ const desertBattle=(()=>{
   let special=false,weak=false
   for(const [enemy,k,n,,,reaction] of events){
    if(enemy){
-    if(k==='riposte'||k==='embers')continue
+    if(k==='depth'||k==='riposte'||k==='embers')continue
     const cast=k.startsWith('oath')
     if(cast){p.foe=0;special=true}
     else if(boss)p.foe+=moves[k][0]?(n<0?20:0):15
@@ -107,6 +122,10 @@ const desertBattle=(()=>{
    const base=journey.incoming(b.pulse.weak?Math.floor(raw*.75):raw,a,kind==='m'?'magic':'physical')
    return guard?Math.ceil(base/3):base
   }),s.hp)
+  if(i===2&&!guard&&b.lake?.level){
+   const extra=Math.min(s.hp-(hits[0]||0),6*b.lake.level)
+   if(extra>0)hits.push(extra)
+  }
   const damage=hits.reduce((sum,v)=>sum+v,0)
   s.hp-=damage
   events.push([1,'oath'+i,-damage,false,0,guard?'guard':'',0,hits])
@@ -164,12 +183,13 @@ const desertBattle=(()=>{
  function nextMove(b){
   if(dragonForm(b))return 'wyrm'
   if(awakened(b))return 'oath'+Math.min(b.story,4)
+  if(b.story===2)return b.pulse?lakeMove(b):['wave','siphon','bubble'][(b.round-1)%3]
   if(b.pulse&&royalSkills[b.story])return royalMove(b)
   const pattern=b.story==null?enemies[b.type].pattern:desertStory.enemy(b.story).pattern
   if(!b.cycle&&legacy[b.type])return legacy[b.type][(b.round-1)%legacy[b.type].length]
   return pattern[(b.round-1+(b.offset||0))%pattern.length]
  }
- const impactTimes={oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
+ const impactTimes={oath2:[1720,2080],depth:[300],breath:[480],oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
  const contactTime=k=>impactTimes[k]?.[0]??(moves[k][1]==='m'?(k==='shards'?445:505):moves[k][1]==='s'?390:320)
  const typeText=k=>({m:['마법','Magic','魔法'],p:['물리','Physical','物理'],s:['특수','Special','特殊']})[moves[k][1]][lang()]
  const description=(k,r)=>moveName(k,r)+' · '+(k.startsWith('oath')?text('오의|Super Move|奥義'):typeText(k))+(moves[k][3]>1&&!k.startsWith('oath')?' ×'+moves[k][3]:'')
@@ -234,10 +254,15 @@ const desertBattle=(()=>{
    const move=nextMove(b),[raw,category,,hits=1]=moves[move]
    const q=b.pulse&&royalSkills[b.story]?(b.royal??={}):{}
    const half=b.pulse&&b.hp*2<=b.pulse.max,blocked=t==='guard',physical=t==='attack'||journey.skills[t]?.kind==='physical'
+   const lake=b.story===2&&b.pulse?(b.lake??={level:0}):null
+   const bound=lake?.bound===b.round
+   if(bound)a.agility=Math.max(0,a.agility-6)
+   const spell=journey.skills[t]?.kind==='magic'
    const counter=move==='orbit'&&physical
    function strike(){
     if(awakened(b)){
      castBoss(b,s,a,events,blocked)
+     if(lake)b.lake={level:0}
      if(b.story===0){q.sparks=0;q.fire=0}
      if(b.story===1){q.far=false;q.mark=false}
      if(!s.hp)end='lose'
@@ -246,7 +271,16 @@ const desertBattle=(()=>{
     const kind=category==='m'?'magic':'physical'
     const [damage,reaction,critical=false]=resolveHit(journey.incoming(b.pulse?.weak?Math.floor(raw*.75):raw,move==='pierce'&&!blocked?{...a,defense:a.defense/2}:a,kind),hits,a,e,blocked,random)
     const dmg=Math.min(damage,s.hp);s.hp-=dmg
-    const regen=move==='molt'&&t!=='attack'?8*q.sparks:0
+    if(lake){
+     if(move!=='rain')lake[move]=b.round+2
+     if(move==='rain'&&!blocked)lake.level++
+     if(move==='locks'&&dmg&&!blocked)lake.bound=b.round+1
+     if(move==='breath')lake.level--
+     if(move==='mirror')lake.level+=t==='attack'?-1:1
+     if(blocked&&move!=='breath')lake.level--
+     lake.level=Math.max(0,Math.min(3,lake.level))
+    }
+    const regen=move==='breath'&&!blocked?dmg:move==='molt'&&t!=='attack'?8*q.sparks:0
     switch(move){
      case 'scales':if(dmg&&!blocked)q.sparks=Math.min(3,(q.sparks||0)+1);break
      case 'rift':q.riftAt=b.round;q.fire=2;break
@@ -265,6 +299,7 @@ const desertBattle=(()=>{
    }
    function act(){
     if(t==='super'){
+     if(lake&&id==='juliet')delete lake.bound
      castHero(id,b,s,a,events,move==='brace')
      if(!b.hp)end='win'
      return
@@ -285,6 +320,11 @@ const desertBattle=(()=>{
      if(!c)s.items[t]--
      s.hp+=amount;events.push([0,t,amount]);return
     }
+    if(bound&&spell&&move!=='oath2'){
+     lake.level=Math.max(0,lake.level-1)
+     delete lake.bound
+    }
+    if(move==='mirror'&&spell){events.push([0,t,0,false,0,'reflect']);return}
     const crit=random()<.05+a.luck*.003
     const braced=move==='brace'
     const distance=b.story===1&&b.pulse&&physical?(q.far?.75:t==='attack'?1.2:1):1
@@ -317,6 +357,11 @@ const desertBattle=(()=>{
     q.attacked=t==='attack'
     q.lastSkill=move
    }
+   if(!end&&b.lake?.level===3){
+    const hit=Math.min(8,s.hp)
+    s.hp-=hit;events.push([1,'depth',-hit,false,0,'hurt',0,[hit]])
+    if(!s.hp)end='lose'
+   }
    settle(s,b,end,t,events)
    if(end){
     delete s.duel
@@ -334,7 +379,7 @@ const desertBattle=(()=>{
   })
  }
  // Motion and effects share arena-local coordinates, including rotated phones.
-  const reactionText=r=>({miss:'MISS',block:['자동 방어','Auto Guard','自動防御'][lang()],guard:['방어','Guard','防御'][lang()]})[r]||''
+  const reactionText=r=>({reflect:text('무효|Nullified|無効'),miss:'MISS',block:['자동 방어','Auto Guard','自動防御'][lang()],guard:['방어','Guard','防御'][lang()]})[r]||''
  // Split the rolled total before capping each impact at remaining HP.
  function splitDamage(total,count,cap){
   const parts=[]
@@ -403,7 +448,7 @@ const desertBattle=(()=>{
   }finally{foe.style.visibility='hidden';dust.remove()}
  }
  // Story combat uses keyed actor poses, separate from the dialogue artwork.
- const bossPath=(r,p)=>'field/motion/boss/'+['princess','prince','ghost','king','succubus','succubus'][r]+'-'+p+'.webp'
+ const bossPath=(r,p)=>'field/motion/boss/'+['princess','prince','lake','king','succubus','succubus'][r]+'-'+p+'.webp'
  const spriteCache=new Map()
  function prepareBoss(r){
   const name=bossPath(r,0)
@@ -638,9 +683,9 @@ const desertBattle=(()=>{
   const impacts=parts.length?parts.map(v=>-v):[n||0]
   const impactAt=i=>impactTimes[k]?.[i]??(contact+i*gap)
   const tail=impactAt(impacts.length-1)-contact
-  if(restored)when(k==='siphon'?800:400,()=>tick(1,restored))
+  if(restored)when(k==='breath'?910:k==='siphon'?800:400,()=>tick(1,restored))
   if(mp)when(0,()=>tick(0,0,mp))
-  if(restored)number(76,'+'+restored+' HP','#83ffc9',k==='siphon'?800:400)
+  if(restored)number(76,'+'+restored+' HP','#83ffc9',k==='breath'?910:k==='siphon'?800:400)
   impacts.forEach((amount,i)=>{
    const at=impactAt(i)
    when(at,()=>tick(k==='guard'||enemy||amount>0?0:1,k==='guard'?0:amount,k==='guard'?amount:0))
@@ -714,7 +759,7 @@ const desertBattle=(()=>{
     }else for(let i=0;i<(k==='slash'?2:1);i++)pop(layer(65,54,24,'#ffbf38','<path d="'+(i?'M6 6Q75 24 94 92Q83 19 6 6':'M5 96Q25 22 97 5Q39 36 5 96')+'" stroke="white" stroke-width="3"/>'),270,205+i*125)
    }else play(hero,[{filter:'none'},{filter:'brightness(1.65)'},{filter:'none'}],390)
    if(!enemy&&n<0&&!braced){
-    if(arena.dataset.story!=null)jobs.push(sequence(foe,lethal?[[contact,8]]:[[contact,8],[contact+320,2],[contact+490,0]],lethal))
+    if(arena.dataset.story!=null)jobs.push(sequence(foe,lethal&&arena.dataset.story==='2'?[[contact,7],[contact+260,8]]:lethal?[[contact,8]]:[[contact,arena.dataset.story==='2'?7:8],[contact+320,2],[contact+490,0]],lethal))
     else change(foe,'foe',contact,435)
     play(foe,[{filter:'brightness(2.8)'},{transform:'translate(19%,-14%) rotate(14deg)'},{transform:'translate(11%,2%) rotate(6deg)'},{transform:'translate(14%,-3%) rotate(8deg)'},{transform:'none'}],495,contact)
     pop(layer(69,57,14,'#ffb028','<path d="M0 20L39 40 45 0 59 39 100 22 69 55 99 91 55 68 29 100 35 63 0 66 25 50Z" stroke="white" stroke-width="3"/>'),235,contact-30)
@@ -971,6 +1016,62 @@ const desertBattle=(()=>{
     effect(shape,4,[[x,y,.1],[x+u*.6,y+v*.6,1,i*40],[x+u,y+v,.1,i*70]],delay,350)
    }
   }
+  if(arena.dataset.story==='2'&&['rain','locks','breath','mirror','depth','oath2'].includes(k)){
+   const guard=reaction==='guard',ice='#91efff'
+   const layer=(css,cls='')=>{
+    const el=document.createElement('span')
+    el.style.cssText='position:absolute;pointer-events:none;opacity:0;'+css
+    el.className=cls
+    arena.append(el);effects.push(el)
+    return el
+   }
+   const keys=list=>jobs.push(sequence(foe,list))
+   const rise=(count,delay,spread)=>{
+    for(let i=0;i<count;i++){
+     const x=spread?4+(i*29)%94:16+i*2
+     effect('drop',2+i%3,[[x,100,.1],[x+1,77,1],[x-1,34,.68],[x,0,0]],delay+i*21,670,ice)
+    }
+   }
+   if(k==='oath2'){
+    keys([[0,2],[370,1],[860,6],[1540,4],[1715,5],[2130,2],[2460,1],[3020,0]])
+    const line=layer('','artSpeech royalLine')
+    line.textContent=text('내 이름은… 아직 거기 있나요?|Is my name… still there?|私の名前は…まだそこにありますか？')
+    run(line,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.83},{opacity:0}],1180)
+    effect('drop',3,[[71,43,.34],[70,36,.85],[70,7,0]],100,760,ice)
+    const sea=layer('inset:0;background:repeating-linear-gradient(109deg,#7cddff1f 0%,transparent 5%,transparent 12%),linear-gradient(#b8ffffa8,#1781b675 27%,#001438c9);box-shadow:inset 0 8px 19px #beffff')
+    run(sea,[{opacity:0,transform:'translateY(100%)'},{opacity:1,transform:'none',offset:.34},{opacity:1,offset:.62},{opacity:0,transform:'translateY(100%)'}],2330,770)
+    rise(26,730,true)
+    if(!guard)run(hero,[{translate:'0 0'},{translate:'0 -17%',offset:.4},{translate:'0 -17%',offset:.75},{translate:'0 0'}],1640,900)
+    const air=layer('left:25%;top:55%;height:83%;aspect-ratio:1;border:2px solid #d2ffff;border-radius:50%;box-shadow:inset 0 0 24px #a2ffff,0 0 16px #5afaff;background:radial-gradient(circle,transparent 55%,#61e3ff66)')
+    run(air,[1.45,1.04,guard?1:.32,guard?1:.22,1.25].map((scale,i)=>({transform:'translate(-50%,-50%) scale('+scale+')',opacity:i===0||i===4?0:1})),1420,1020)
+    burst(25,52,1720,12,'drop')
+    const cloth=layer('width:10%;height:13%;border-radius:60% 0;background:linear-gradient(155deg,#a05f26,#fff6ae,#edaf50,#fff9b9);box-shadow:0 0 16px #ffdd92')
+    run(cloth,[{opacity:0,left:'8%',top:'72%'},{opacity:1,left:'41%',top:'40%',transform:'rotate(-28deg)'},{opacity:1,left:'64%',top:'54%',transform:'rotate(38deg)'},{opacity:0,left:'95%',top:'22%'}],1090,2260)
+   }else if(k==='rain'){
+    keys([[0,6],[310,1],[455,5],[822,0]])
+    rise(11,195,false)
+   }else if(k==='locks'){
+    keys([[0,3],[275,4],[500,5],[890,0]])
+    for(let i=0;i<6;i++){
+     const lock=layer('left:18%;bottom:'+(6+i*2)+'%;width:55%;height:15%;border-bottom:4px solid #151129;border-radius:55%;filter:drop-shadow(0 1px 1px #91cdff);transform-origin:right')
+     run(lock,[{opacity:0,transform:'scaleX(.1)'},{opacity:1,transform:'scaleX(1)'},{opacity:1,transform:'rotate('+i+'deg)'},{opacity:0}],790,i*23)
+    }
+   }else if(k==='breath'){
+    keys([[0,3],[235,4],[505,5],[825,2],[1090,0]])
+    run(foe,[{transform:'none'},{transform:'translateX(-90%)',offset:.34},{transform:'translateX(-90%)',offset:.48},{transform:'none'}],950)
+    if(!guard&&n<0)effect('bubble',9,[[26,49,.3],[48,30,1],[72,47,.15]],470,510,'#efffff')
+   }else if(k==='mirror'){
+    keys([[0,2],[310,1],[840,0]])
+    run(foe,[{opacity:1},{opacity:.1},{opacity:1}],880)
+    for(const side of [-1,1]){
+     const copy=layer('left:75%;bottom:3%;width:31%;height:70%;background:url('+bossPath(2,1)+') center bottom/contain no-repeat;filter:drop-shadow(0 0 8px cyan);transform-origin:bottom')
+     run(copy,[{opacity:0,transform:'translateX(-50%) scaleY(.05)'},{opacity:.88,transform:'translateX('+(-50+side*33)+'%)'},{opacity:0,transform:'translateX(-50%)'}],860)
+    }
+   }else burst(25,64,300,8,'bubble')
+   await Promise.allSettled(jobs)
+   effects.forEach(el=>el.remove())
+   return
+  }
   const royal=royalSkills.some(list=>list.includes(k))||['embers','riposte','oath0','oath1'].includes(k)
   if(royal){
    const red='#ff6819',blue='#36ccff',gold='#ffce4f',guard=reaction==='guard'
@@ -1168,6 +1269,8 @@ const desertBattle=(()=>{
     foe.classList.add('ascended')
     foe.src='field/motion/boss/awaken'+i+'.webp'
     box.turnReady.push(foe.decode().catch(()=>{}))
+   }else if(i===2){
+    arena.insertAdjacentHTML('beforeend','<span class="bossAura lakeMemory" aria-hidden="true"></span>')
    }else{
     if(i===4)foe.src=bossPath(b.story,7)
     arena.insertAdjacentHTML('beforeend','<span class="bossAura" aria-hidden="true">'+['','','◯  °　○  ˚　◯','','♥'][i]+'</span>')
@@ -1283,6 +1386,7 @@ const desertBattle=(()=>{
    updateArt()
    const a=journey.stats(id,preview?{getItem:()=>null}:storage,Date.now(),s),e=b.story==null?enemies[b.type]:desertStory.enemy(b.story),enemy=e.name[lang()]
    if(b.pulse)e.hp=b.pulse.max
+   if(b.story===2&&b.lake?.bound===b.round)a.agility=Math.max(0,a.agility-6)
    const first=initiative(a,e)?hero:enemy
    const bar=(n,max)=>'<i><b style="width:'+100*n/max+'%"></b></i>'
    const card=(name,agi,hp,max,mp)=>'<div>'+name+' <small>'+w[6]+' '+agi+'</small><br><span>HP '+hp+'/'+max+(mp||'')+'</span>'+bar(hp,max)+'</div>'
@@ -1319,6 +1423,16 @@ const desertBattle=(()=>{
    if(b.pulse&&!end){
     mountPassion(box,arena,b,id,a)
     royalStatus(arena,b)
+    if(b.story===2){
+     const level=b.lake?.level||0
+     const surface=document.createElement('span')
+     surface.className='lakeLevel'
+     surface.style.height=(2+level*8)+'%'
+     const status=document.createElement('span')
+     status.className='royalStatus'
+     status.textContent=text('수위|Water|水位')+' '+level+'/3'+(b.lake?.bound===b.round?text(' · 속박 −6| · Bound −6| · 束縛 −6'):'')
+     arena.append(surface,status)
+    }
     if(b.pulse.hero>=50&&typeof heroArts!=='undefined'){
      const asset=heroArts.preload(id,s.armor)
      if(b.pulse.hero===100)box.turnReady.push(Promise.race([asset.decode().catch(()=>{}),pause(1800)]))
@@ -1506,7 +1620,7 @@ const desertBattle=(()=>{
     plan.textContent=braceLabel()
     log.textContent=moveName(k)+' · '+full+' → '+half+' HP'
     await motion(box,'attack',-half,'brace')
-   }else await motion(box,k,-damage,damage?'hurt':'',true,false,k==='bloom'?10:k==='siphon'?Math.ceil(damage/2):0,0,false,splitDamage(damage,hits,damage))}
+   }else await motion(box,k,-damage,damage?'hurt':'',true,false,k==='bloom'?10:k==='breath'?damage:k==='siphon'?Math.ceil(damage/2):0,0,false,splitDamage(damage,hits,damage))}
   finally{turn.data=initialTurn;plan.textContent=initial;plan.className='foePlan';log.textContent=msg}
  }
  return {open,start,showcase,moveName,demo,resolveHit,arenaPath,play,meter,initiative,enemies,allowed,names,pick,nextMove,moves}

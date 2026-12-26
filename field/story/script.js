@@ -47,7 +47,7 @@ const desertStory=(()=>{
   }
   return {start,end}
  }
- const configs=[[0,2,74,11,'inhale flame claw'],[0,3,78,13,'brand brace cleave'],[7,6,62,10,'wave siphon bubble'],[11,3,88,12,'brace cleave brand twin'],[8,7,66,13,'shards siphon sting'],[8,7,66,13,'shards siphon sting']]
+ const configs=[[0,2,74,11,'inhale flame claw'],[0,3,78,13,'brand brace cleave'],[7,6,62,10,'rain locks breath mirror'],[11,3,88,12,'brace cleave brand twin'],[8,7,66,13,'shards siphon sting'],[8,7,66,13,'shards siphon sting']]
  function enemy(r){
   const [zone,type,hp,agility,pattern]=configs[r]
   return {zone,type,hp,agility,pattern:pattern.split(' '),name:names[r].split('|')}
