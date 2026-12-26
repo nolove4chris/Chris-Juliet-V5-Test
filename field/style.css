@@ -195,7 +195,6 @@
 .r6 .hasPulse .fightArena{height:min(42cqh,30cqw,275px)}
 .r6 .hasPulse .fightArena img{height:74%}
 .r6 .hasPulse .fightArena img+img{height:61%}
-.r6 .hasPulse .fightArena img.ascended{height:94%;width:47%;margin-bottom:1cqh;filter:drop-shadow(0 0 5px #ffe093)}
 .r6 .hasPulse .foePlan{font-size:.8em;top:1%;padding:2px 7px}
 .r6 .hasPulse .fightLog{font:600 clamp(10px,3cqh,15px)/1.2 system-ui;min-height:min(7.5cqh,48px);padding:1px;max-height:10cqh;overflow:auto}
 .r6 .hasPulse .fightActions{padding:1.25cqh 1%;gap:5px}
@@ -206,14 +205,11 @@
 .r6 .heroAura,.r6 .bossAura{position:absolute;pointer-events:none;left:25%;top:54%;transform:translate(-50%,-50%);color:#fff5ba;text-shadow:0 0 6px gold;font-size:1.6em;white-space:nowrap}
 .r6 [data-lit=juliet] .heroAura{top:19%;color:white;text-shadow:0 0 6px #ff6bbe}
 .r6 .bossAura{left:75%;color:#b6faff;text-shadow:0 0 8px #00dfff;font-size:2em}
-.r6 [data-awake="3"] .bossAura{width:min(23cqw,38cqh);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 15px #ffe534,0 0 18px #ff5a00;background:radial-gradient(#ff500011 45%,#ff7828aa 70%,#fff581)}
-.r6 [data-awake="3"] img+img{filter:brightness(.48) drop-shadow(0 0 8px #ff890a)}
 .r6 :is([data-awake="4"]) .bossAura{left:68%;top:28%;color:#ff084f;text-shadow:0 0 3px white,0 0 9px #ff134e}
 @media(prefers-reduced-motion:no-preference){
  .r6 .almost em:after{animation:pSpark .48s ease-in-out 2}
  .r6 .heroAura,.r6 .bossAura{animation:pGlow 1.5s ease-in-out infinite alternate}
  .r6 [data-awake="2"] .bossAura{animation:pRise 2.2s ease-out infinite}
- .r6 .fightArena img.ascended{animation:pGlow 1.65s ease-in-out infinite alternate}
 }
 @keyframes pSpark{50%{box-shadow:0 0 7px 5px #fff3ad}}
 @keyframes pGlow{to{translate:0 -4px;scale:1.035}}
@@ -285,3 +281,25 @@
  position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);
  padding:0;border:0;white-space:nowrap;pointer-events:none
 }
+
+/* v127 — use visible body bounds, including in the story motion viewer. */
+.r6 .duel .fightArena[data-story] img+img{height:var(--body,67%)}
+.r6 .duel .fightArena[data-story] img.ascended{height:calc(var(--body,67%) * 1.03);width:47%;margin-inline:-4%;filter:drop-shadow(0 0 6px #ffd868)}
+.r6 .duel .fightArena[data-story="1"] img.ascended{filter:drop-shadow(0 0 6px #57cfff)}
+.r6 .duel .fightArena[data-awake="3"] img+img{filter:drop-shadow(0 0 3px #ffed61) drop-shadow(0 0 9px #ff5100)}
+.r6 .duel .bossAura.inferno,.r6 .wyrmLight{position:absolute;left:75%;top:auto;bottom:calc(min(2.5cqh,18px) + var(--sole,0px));width:var(--body);height:var(--body);transform:translateX(-50%);animation:none;pointer-events:none;z-index:2}
+.r6 .inferno:before{content:"";position:absolute;inset:37% 5% 0;background:radial-gradient(ellipse at 60% 80%,#ffb00066,transparent 67%)}
+.r6 .inferno svg,.r6 .inferno i{position:absolute;transform-origin:50% 98%;filter:drop-shadow(0 0 4px #ff4b00);opacity:.87}
+.r6 .inferno i{width:2px;height:4px;background:#fff5a1;rotate:20deg}
+.r6 .wyrmLight{width:48%;background:radial-gradient(ellipse,#fff 8%,#64edff 24%,#148affdd 43%,#133dff70 55%,transparent 72%);mix-blend-mode:normal}
+.r6 .wyrmLight i{position:absolute;bottom:0;left:8%;width:84%;height:24%;border:3px solid #d4ffff;border-inline-color:transparent;border-radius:50%;box-shadow:0 0 12px #00d9ff,inset 0 0 8px #327aff;opacity:0}
+.r6 .wyrmFire{position:absolute;translate:0 -50%;transform-origin:0 50%;opacity:0;filter:drop-shadow(0 0 5px #ff5200);pointer-events:none;z-index:2}
+.r6 .wyrmFire svg{width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .r6 .inferno svg{animation:royalFlame .5s ease-in-out infinite alternate}
+ .r6 .inferno i{animation:royalAsh 1.2s linear infinite}
+ .r6 .wyrmFire svg{animation:jetShimmer .08s ease-in-out infinite alternate}
+}
+@keyframes royalFlame{0%{transform:skewX(-9deg) scale(.9,.7)}40%{transform:skewX(7deg) scale(1.06,1.12)}75%{transform:skewX(-4deg) scale(.86,.94)}100%{transform:skewX(11deg) scale(.8,1.24)}}
+@keyframes royalAsh{from{opacity:0}25%{opacity:1}to{translate:9px calc(-.56 * var(--body));opacity:0}}
+@keyframes jetShimmer{to{transform:scaleY(.79) skewX(4deg);filter:brightness(1.25)}}
