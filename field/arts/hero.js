@@ -143,7 +143,7 @@ const heroArts=(()=>{
   const arena=box.querySelector('.fightArena'),[hero,foe]=arena.querySelectorAll('img')
   const {actor,armor}=arena.dataset,j=actor==='juliet',spec=specs[actor],story=arena.dataset.story!=null
   const sheet=preload(actor,armor),atlas=frames[actor+'-'+armor]
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduce=arena.dataset.quick==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches
   const original=foe.src,oldStyle=foe.style.cssText,oldHero=hero.style.cssText
   const nodes=[],animations=[]
   function make(tag,cls,label=''){
@@ -198,11 +198,11 @@ const heroArts=(()=>{
    if(show)number(home,'+'+heal,'recovery')
   }
   function shake(t){
-   const p=clamp((t-Math.max(last,flash))/230),power=1-p
-   const knock=brace?3:14
+   const p=clamp((t-last)/230),power=1-p
+   const knock=brace?3:10
    foe.style.transform='translate('+Math.sin(Math.PI*p)*knock+'%,'+(-6*Math.sin(Math.PI*p))+'%) rotate('+Math.sin(Math.PI*p)*(brace?1:7)+'deg)'
    foe.style.filter='brightness('+(1+power*1.5)+') drop-shadow(0 0 '+(power*14)+'px '+color+')'
-   arena.style.translate=(Math.sin(p*29)*power*3)+'px '+(Math.sin(p*16)*power*2)+'px'
+   arena.style.translate=(Math.sin(p*29)*power*1.8)+'px '+(Math.sin(p*16)*power*1.2)+'px'
   }
   // Blade tip (local atlas pixels) and rise over run from the guard.
   const blade={dragon:[404,128,0,135],gold:[390,122,-4,124],plain:[381,121,-2,115]}[armor]
@@ -372,7 +372,7 @@ const heroArts=(()=>{
     for(const a of animations)a.cancel()
     for(const n of nodes)n.remove()
     hero.style.cssText=oldHero;arena.style.translate=before
-    if(story)pose(foe,lethal?8:0)
+    if(story&&!foe.classList.contains('ascended'))pose(foe,lethal?8:0)
     else foe.src=original
     foe.style.cssText=oldStyle
     if(lethal)foe.style.opacity='0'
@@ -403,7 +403,11 @@ const heroArts=(()=>{
       if(t>=moment&&flash<moment){
        flash=moment
        if(moment!==4250)sound(j,j?2:1)
-       if(story&&!brace&&moment===5030)pose(foe,8)
+       // The sky flash is not a hit. Recoil follows only the X or arrow rain.
+       if(moment===5030||moment===3560){
+        last=moment
+        if(story&&!brace)pose(foe,8)
+       }
       }
      }
      shake(t)

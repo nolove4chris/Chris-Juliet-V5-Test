@@ -145,7 +145,7 @@ function storyTest(host,id){
  let suit='dragon',hand='main'
  function menu(){
   host.innerHTML='<section class="cineMenu"><header>Chris & Juliet　·　V5.0　/　13E</header><nav></nav><article></article><small></small></section>'
-  if(lab)host.querySelector('header').textContent='Chris & Juliet　·　'+t('보스 동작 테스트|Boss actions|ボスの動作テスト')
+  if(lab)host.querySelector('header').textContent='Chris & Juliet　·　'+t('전투 연습장|Battle studio|戦闘練習場')
   const add=(where,label,fn,selected=false)=>{
    const b=document.createElement('button');b.textContent=label;b.onclick=fn
    if(selected)b.className='chosen'
@@ -154,19 +154,22 @@ function storyTest(host,id){
   for(const who of Object.keys(heroes))add('nav',t(heroes[who]),()=>{id=who;menu()},who===id)
   for(const l of ['ko','en','ja'])add('nav',({ko:'한국어',en:'EN',ja:'日本語'})[l],()=>{document.documentElement.lang=l;menu()},document.documentElement.lang===l)
   if(pulseTest){
-   host.querySelector('header').textContent='Chris & Juliet　·　13G-5　/　'+t('열정|Passion|情熱')
+   host.querySelector('header').textContent='Chris & Juliet　·　13G-8　/　'+t('열정|Passion|情熱')
    const options=document.createElement('nav');options.className='heatOptions'
    host.querySelector('article').before(options)
-   ;['열정 0|Start at 0|情熱 0','열정 50|Start at 50|情熱 50','동시 완충|Both ready|両者満タン','보스 완충|Boss ready|ボス満タン','일반전|Normal battle|通常戦','주인공 완충|Hero ready|主人公満タン'].forEach((v,i)=>add('.heatOptions',t(v),()=>{mode=i;menu()},mode===i))
+   ;['열정 0|Start at 0|情熱 0','열정 50|Start at 50|情熱 50','동시 완충|Both ready|両者満タン','보스 완충|Boss ready|ボス満タン','일반전|Normal battle|通常戦','주인공 완충|Hero ready|主人公満タン','열정 99|Both at 99|両者 99'].forEach((v,i)=>add('.heatOptions',t(v),()=>{mode=i;menu()},mode===i))
   }
-  if(pulseTest&&mode===5){
+  if(lab||pulseTest&&mode===5){
    const gear=document.createElement('nav');gear.className='artGear'
    host.querySelector('article').before(gear)
    const select=(title,choices,key,onchange)=>{
     const el=document.createElement('select')
     el.setAttribute('aria-label',t(title))
     for(const [k,label] of Object.entries(choices))el.add(new Option(t(label),k,false,k===key))
-    el.onchange=()=>onchange(el.value);gear.append(el)
+    const field=document.createElement('label'),caption=document.createElement('span')
+    field.className='studioPick';caption.setAttribute('aria-hidden','true')
+    el.onchange=()=>{caption.textContent=el.selectedOptions[0].textContent;onchange(el.value)}
+    el.onchange();field.append(caption,el);gear.append(field)
    }
    select('복장|Armor|防具',{plain:'기본 복장|Default|通常服',dragon:'드래곤스케일|Dragon Scale|竜鱗鎧',gold:'골든 아머|Gold Armor|黄金の鎧'},suit,x=>suit=x)
    select('무기|Weapon|武器',{none:'맨손|Unarmed|素手',main:id==='chris'?'검|Sword|剣':'활|Bow|弓',spear:'드래곤 스피어|Dragon Spear|竜槍'},hand,x=>hand=x)
@@ -179,7 +182,7 @@ function storyTest(host,id){
    add('article',regular?place:t(names[r])+'\n'+t(place),()=>{
     if(lab){
      host.replaceChildren()
-     host.dataset.armor='dragon'
+     host.dataset.armor=suit;host.dataset.hand=hand
      return desertBattle.open(host,id,menu,0,0,()=>r===2||r===3,{story:r})
     }
     if(r===2&&!pulseTest){
@@ -209,6 +212,7 @@ function storyTest(host,id){
       }
       const gems=new URLSearchParams(location.search).get('gems')
       if(r===3&&mode===3&&/^[0-3]$/.test(gems))state.duel.crown={gems:Number(gems)}
+      if(mode===6)state.duel.pulse.hero=state.duel.pulse.foe=99
       if(mode===2||mode===5)state.duel.pulse.hero=100
       if(mode===2||mode===3)state.duel.pulse.foe=100
      }

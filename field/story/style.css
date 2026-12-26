@@ -59,3 +59,13 @@
 .r6 .rosePulse{position:absolute;top:46%;width:10cqh;height:10cqh;translate:-50% -50%;background:radial-gradient(#fff9,#ff005b66 35%,transparent 70%);pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.r6 .rosePulse{animation:roseBeat 1.45s infinite}}
 @keyframes roseBeat{0%,32%,65%,100%{scale:.72;opacity:.28}16%,48%{scale:1.35;opacity:1}}
+.r6 .duel .playing .fightActions.studio .studioPick{position:relative;display:flex;align-items:center;justify-content:space-between;flex:2 1 36%;min-width:0;width:36%;border:2px solid #a66a36;border-radius:14px;background:#fff3d6;color:#532717;font:bold clamp(12px,1.7cqw,16px) system-ui;height:42px;padding:0 .6em}
+.r6 .duel .playing .fightActions.studio button[aria-pressed=true]{background:linear-gradient(#32aaa1,#005c6c);color:white}
+
+.r6 .studioPick:after{content:'▾';margin-left:.4em}
+.r6 .studioPick:focus-within{outline:2px solid #0a7c85}
+.r6 .studioPick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.r6 .cineMenu .artGear select{height:clamp(30px,9cqh,38px);font:600 clamp(12px,1.7cqw,16px)/1.1 system-ui;padding:0 9px}
+.r6 .cineMenu .artGear .studioPick{position:relative;display:flex;align-items:center;height:clamp(30px,9cqh,38px);padding:0 12px;border:1px solid #ddb375;border-radius:9px;background:#281831;color:#ffefbe;font:600 clamp(12px,1.7cqw,16px) system-ui}
+.r6 .duel .playing .fightActions.studio .tier{flex:1 0 auto;width:auto;font-size:clamp(11px,1.6cqw,15px)}
+.r6 .duel .playing .fightActions.studio .studioPick:not(.tier){flex-basis:29%}

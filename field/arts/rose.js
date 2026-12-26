@@ -178,5 +178,5 @@ const roseArts=(()=>{
   }))
   try{await Promise.all(jobs)}finally{line?.remove()}
  }
- return {mount,ready,scale,perform,clear,shatter}
+ return {mount,ready,scale,perform,clear,shatter,mountMirrors:a=>mirrors(a,false)}
 })()
