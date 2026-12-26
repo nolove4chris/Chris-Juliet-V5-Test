@@ -50,6 +50,9 @@ function storyPlayer(host,id,storage,night,done,trial=false,field=false){
   }
   const {r,phase,i}=c,lines=script(r,id)[phase]
   let [frame,speaker,line,options]=lines?.[i]||[]
+  if(r===2&&phase==='start'&&i===0&&s.questions>=2){
+   options=['진짜 아무도없어?|Is there really no one there?|本当に誰もいないの？','역시 신경끄는게 좋겠다|I’d better leave it alone after all.|やっぱり気にしないでおこう。']
+  }
   let buttons=[],last=t('돌아가기|Return|戻る')
   if(lines){
    buttons=options?options.map((v,j)=>[t(v),j?'no':'yes']):[[t('다음|Next|次へ')+'  ›','next']]
@@ -69,15 +72,14 @@ function storyPlayer(host,id,storage,night,done,trial=false,field=false){
     else last=t('다음|Next|次へ')
    }else if(phase==='echo'){
     frame='ghost.moon';speaker=locations[1]
-    line=t('울음소리가 다시 들린다…|The sobbing returns…|また、すすり泣きが聞こえる…')+'  '+s.questions+' / 3'
-    buttons.push([t('다시 부르기|Call again|もう一度呼ぶ'),'echo'])
+    line='....|....|....'
    }else{
     line='쓰러졌다…|You fell…|力尽きた…'
     buttons.push([t('재도전|Retry|再挑戦'),'retry'])
    }
    buttons.push([last,'next'])
   }
-  const shore=field&&r===2&&phase==='start'&&i===0
+  const shore=field&&r===2&&(phase==='echo'||phase==='start'&&i===0)
   panel.classList.toggle('shoreQuestion',shore)
   panel.innerHTML='<canvas></canvas><div class="cineText" aria-live="polite"><b></b><p></p><footer></footer></div>'
   host.append(panel)
@@ -85,6 +87,30 @@ function storyPlayer(host,id,storage,night,done,trial=false,field=false){
   if(!shore)storyArt.paint(panel.firstChild,frame)
   panel.querySelector('b').textContent=t(speaker)
   panel.querySelector('p').textContent=t(line)
+  if(phase==='echo'){
+   const message=panel.querySelector('p')
+   panel.querySelector('footer').hidden=true
+   setTimeout(()=>{
+    if(!message.isConnected)return
+    message.textContent=t('아무일도 일어나지 않는다|Nothing happens.|何も起こらない。')
+    setTimeout(async()=>{
+     if(!message.isConnected||working)return
+     working=true
+     try{
+      await journey.locked(id,()=>{
+       const current=read()
+       if(current.duel||current.questions!==s.questions||JSON.stringify(current.scene)!==JSON.stringify(c))return
+       desertStory.step(current,id,'next',night())
+       storage.setItem(journey.key(id),JSON.stringify(current))
+      })
+      show()
+     }catch{
+      message.textContent=t('저장 실패. 다시 시도해 주세요.|Save failed. Try again.|保存できません。再試行してください。')
+      panel.querySelector('footer').hidden=false
+     }finally{working=false}
+    },1300)
+   },750)
+  }
   for(const [label,action] of buttons){
    const btn=document.createElement('button')
    btn.textContent=label;panel.querySelector('footer').append(btn)
@@ -96,8 +122,7 @@ function storyPlayer(host,id,storage,night,done,trial=false,field=false){
       const current=read()
       if(JSON.stringify(current.scene)!==JSON.stringify(c)||current.duel)return
       desertStory.step(current,id,action,night())
-      if(field&&r===2&&current.scene?.phase==='echo')delete current.scene
-      if(action==='echo'||action==='throne')desertStory.begin(current,action==='echo'?2:3,id,night())
+      if(action==='throne')desertStory.begin(current,3,id,night())
       storage.setItem(journey.key(id),JSON.stringify(current))
       return r===2&&phase==='start'&&action==='next'&&!!current.duel
      })

@@ -673,7 +673,8 @@ const desertBattle=(()=>{
   }
   const shield=d=>pop(layer(k==='oath0'?28:34,k==='oath0'?61:57,14,'#39e8ff','<path d="M50 4L88 18Q90 73 50 96Q10 73 12 18Z" fill="#149abb88" stroke="white" stroke-width="4"/><path d="M50 16L76 26Q78 62 50 83Z" fill="#dcffff"/><path d="M40 41L50 28L60 41L50 63Z" fill="#ffdb71"/>'),490+tail+(k==='oath1'?1100:k==='oath0'?280:0),d)
   const magic=(k==="super"&&actor==="juliet")||k==='fire'||k==='storm'||k==='heal'
-  const contact=enemy?contactTime(k):magic?535:325
+  const shot=!enemy&&actor==='juliet'&&weapon==='bow'&&k==='attack'
+  const contact=enemy?contactTime(k):(shot||magic)?535:325
   const guard=reaction==='block'||reaction==='guard'
   const braced=!enemy&&reaction==='brace'
   const tint=braced||guard?'#9efaff':reaction==='miss'?'#fff':n>0?'#a1ffb1':critical?'#ffdc53':'#fff4dc'
@@ -743,6 +744,8 @@ const desertBattle=(()=>{
     }else if(k==='storm'){
      for(let i=0;i<3;i++)pop(layer(68+7*i,43,23,c,'<path d="M55 0L24 53H47L32 100 76 42H55L68 0Z" stroke="white" stroke-width="3"/>'),295,355+i*95)
     }else pop(layer(25,50,13,c,'<path d="M40 10H60V40H90V60H60V90H40V60H10V40H40Z" stroke="white" stroke-width="3"/>'),480,210)
+   }else if(shot&&n<0){
+    jobs.push(heroArts.shoot(arena,hero,foe,contact))
    }else if(n<0){
     if(k==='super')pop(layer(60,55,35,'#6ddfff','<path d="M0 72L100 20 25 70Z" stroke="white" stroke-width="3"/>'),430,200)
     const bow=weapon==='bow'
@@ -1140,8 +1143,8 @@ const desertBattle=(()=>{
     const air=layer('left:25%;top:55%;height:83%;aspect-ratio:1;border:2px solid #d2ffff;border-radius:50%;box-shadow:inset 0 0 24px #a2ffff,0 0 16px #5afaff;background:radial-gradient(circle,transparent 55%,#61e3ff66)')
     run(air,[1.45,1.04,guard?1:.32,guard?1:.22,1.25].map((scale,i)=>({transform:'translate(-50%,-50%) scale('+scale+')',opacity:i===0||i===4?0:1})),1420,1020)
     burst(25,52,1720,12,'drop')
-    const cloth=layer('width:10%;height:13%;border-radius:60% 0;background:linear-gradient(155deg,#a05f26,#fff6ae,#edaf50,#fff9b9);box-shadow:0 0 16px #ffdd92')
-    run(cloth,[{opacity:0,left:'8%',top:'72%'},{opacity:1,left:'41%',top:'40%',transform:'rotate(-28deg)'},{opacity:1,left:'64%',top:'54%',transform:'rotate(38deg)'},{opacity:0,left:'95%',top:'22%'}],1090,2260)
+    // Hold until the last wave has drained.
+    jobs.push(pause(3250))
    }else if(k==='rain'){
     keys([[0,6],[310,1],[455,5],[822,0]])
     rise(11,195,false)
@@ -1519,8 +1522,12 @@ const desertBattle=(()=>{
     const img=new Image();img.src=motionPath(id,s.armor,b.type,p);return img.decode().catch(()=>{})
     })
    }
+   if(id==='juliet'&&s.weapon==='bow'){
+    const sheet=heroArts.preload(id,s.armor)
+    box.bowReady=Promise.race([sheet.decode().catch(()=>{}),pause(1800)])
+   }
    if(!end&&(!preview||b.story!=null))heroIdle=heroTrack(arena.querySelector('img'),id,s.armor)
-   box.turnReady=[...box.prepared,heroIdle?.ready,b.story==null?null:prepareBoss(b.story)]
+   box.turnReady=[...box.prepared,box.bowReady,heroIdle?.ready,b.story==null?null:prepareBoss(b.story)]
    const actions=box.querySelector('.fightActions')
    if(b.pulse&&!end){
     mountPassion(box,arena,b,id,a)

@@ -179,7 +179,7 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
  function playScene(){
   route=[];marker=press=null;pose='idle';velocity=distance=0;showIntro=false
   const scene=journey.read(actor,storyStore).scene
-  const overlay=scene?.r===2&&scene.phase==='start'&&!scene.i
+  const overlay=scene?.r===2&&(scene.phase==='echo'||scene.phase==='start'&&!scene.i)
   const frozen=overlay?controls().filter(n=>!n.inert):[]
   if(overlay){busy=true;frozen.forEach(n=>n.inert=true)}
   else{tear.hidden=true;lockField(true)}
@@ -195,7 +195,6 @@ function openField(host,actor,back,home,testStart,standard=false,skyOverride=nul
    const started=await journey.locked(actor,()=>{
     const state=journey.read(actor,storyStore)
     if(!desertStory.begin(state,r,actor,haunt()))return false
-    if(r===2&&state.questions>=2)desertStory.step(state,actor,'yes',haunt())
     storyStore.setItem(journey.key(actor),JSON.stringify(state))
     return !!state.scene
    })

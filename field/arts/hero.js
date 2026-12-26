@@ -421,5 +421,60 @@ const heroArts=(()=>{
    size();schedule()
   })
  }
- return {present,preload,unlock,specs}
+ // Reuse the matching costume's nock, draw and follow-through drawings.
+ function shoot(arena,hero,foe,contact){
+  const armor=arena.dataset.armor,key='juliet-'+armor
+  const sheet=preload('juliet',armor),atlas=frames[key]
+  if(!sheet.naturalWidth||!atlas)return
+  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+  canvas.className='bowShot';canvas.setAttribute('aria-hidden','true')
+  arena.insertBefore(canvas,arena.querySelector('.lakeWater')||null)
+  const start=performance.now(),release=contact-215,visibility=hero.style.visibility
+  return new Promise(resolve=>{
+   function finish(){
+    hero.style.visibility=visibility;canvas.remove();resolve()
+   }
+   function frame(now){
+    const t=now-start,w=arena.clientWidth,h=arena.clientHeight
+    if(t>=contact+190||!w||!h||!arena.isConnected)return finish()
+    const d=Math.min(2,devicePixelRatio||1)
+    if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+     canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+    }
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h)
+    const unit=Math.min(hero.offsetWidth/288,hero.offsetHeight/276)
+    const x=hero.offsetLeft+hero.offsetWidth/2,y=hero.offsetTop+hero.offsetHeight-6*unit
+    const i=t<118?1:t<release?2:t<contact+90?3:1
+    const [u,v,sw,sh]=atlas[i],dh=[0,248,232,236][i]*unit,dw=dh*sw/sh
+    const recoil=i===3?5*unit*Math.sin(Math.PI*(t-release)/(contact+90-release)):0
+    hero.style.visibility='hidden'
+    g.drawImage(sheet,u,v,sw,sh,x-dw*[0,.56,.46,.5][i]-recoil,y-dh,dw,dh)
+    if(t>=release&&t<contact){
+     const f=(t-release)/(contact-release),length=128*unit
+     const from=x+.5*dw,to=foe.offsetLeft+foe.offsetWidth*.42
+     const sy=y-.63*dh,ey=h*.56,arc=h*.035
+     g.save();g.translate(from+f*(to-from),sy+f*(ey-sy)-arc*Math.sin(f*Math.PI))
+     g.rotate(Math.atan2(ey-sy-arc*Math.PI*Math.cos(f*Math.PI),to-from))
+     g.scale(length/128,length/128)
+     const trail=g.createLinearGradient(-202,0,-18,0)
+     trail.addColorStop(0,'#fff0');trail.addColorStop(1,'#fff7cecf')
+     g.fillStyle=trail;g.fillRect(-202,-2,190,4)
+     g.fillStyle='#422538';g.fillRect(-127,-2,117,4)
+     g.fillStyle='#f3c488';g.fillRect(-127,-1.5,117,1.8)
+     g.lineWidth=1;g.strokeStyle='#493244'
+     g.fillStyle='#d9f5ff';g.fill(new Path2D('M0 0L-20 -5L-15 0L-20 5Z'))
+     g.stroke(new Path2D('M0 0L-20 -5L-15 0L-20 5Z'))
+     g.fillStyle='#d96268'
+     for(const sign of [-1,1]){
+      const feather=new Path2D('M-101 0L-112 '+sign*6+'L-128 '+sign*6+'L-122 0Z')
+      g.fill(feather);g.stroke(feather)
+     }
+     g.restore()
+    }
+    requestAnimationFrame(frame)
+   }
+   frame(start)
+  })
+ }
+ return {present,preload,unlock,specs,shoot}
 })()
