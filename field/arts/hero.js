@@ -204,6 +204,9 @@ const heroArts=(()=>{
    foe.style.filter='brightness('+(1+power*1.5)+') drop-shadow(0 0 '+(power*14)+'px '+color+')'
    arena.style.translate=(Math.sin(p*29)*power*3)+'px '+(Math.sin(p*16)*power*2)+'px'
   }
+  // Blade tip (local atlas pixels) and rise over run from the guard.
+  const blade={dragon:[404,128,0,135],gold:[390,122,-4,124],plain:[381,121,-2,115]}[armor]
+  let beamY=191
   function actorFrame(index,x,y,angle=0){
    if(!sheet.naturalWidth||!atlas){hero.style.visibility='';return null}
    const [u,v,w,h]=atlas[index]
@@ -211,10 +214,15 @@ const heroArts=(()=>{
    const anchor=j?[.58,.56,.46,.5,.47,.48,.5,.5,.49]:[.42,.57,.34,.55,.59,.41,.42,.57,.61]
    const dh=heights[index]*mult,dw=dh*w/h,dx=-anchor[index]*dw
    hero.style.visibility='hidden'
+   if(!j&&index===2)angle=-Math.atan2(blade[2],blade[3])
+   const pad=2*dh/h
    fg.save();fg.translate(x,y);fg.rotate(angle)
-   fg.drawImage(sheet.cleaned||sheet,u-2,v-2,w+4,h+4,dx-1,-dh-1,dw+2,dh+2)
+   fg.drawImage(sheet.cleaned||sheet,u-2,v-2,w+4,h+4,dx-pad,-dh-pad,dw+2*pad,dh+2*pad)
    fg.restore()
-   return (a,b)=>[x+dx+a*dw,y-dh+b*dh]
+   return (a,b)=>{
+    const X=dx+a*dw,Y=(b-1)*dh,c=Math.cos(angle),s=Math.sin(angle)
+    return [x+X*c-Y*s,y+X*s+Y*c]
+   }
   }
   function sword(t){
    const p=(a,b)=>smooth(clamp((t-a)/(b-a)))
@@ -236,11 +244,13 @@ const heroArts=(()=>{
      if(t>720){fx.star(X,Y,20+6*Math.sin(t*.02),gold);fx.ray(X,Y,X,Y+82*mult,gold,3*k)}
     }
    }
-   const aim=point&&index===2?point(.97,.43):[home+143,203]
+
    if(t>=1260&&t<1700){
-    const [X,Y]=aim,k=p(1260,1480),fade=1-p(1520,1700)
+    const [X,Y]=point?point(blade[0]/atlas[2][2],blade[1]/atlas[2][3]):[home+143,203]
+    beamY=Y
+    const k=p(1260,1480),fade=1-p(1520,1700)
     fx.glow(X,Y,53,gold,fade)
-    fx.ray(X,Y,mix(X,target,k),mix(Y,191,k),gold,fade*7+.01)
+    fx.ray(X,Y,mix(X,target,k),Y,gold,fade*7+.01)
    }
    if(t>=1480&&t<2310){
     fx.spiral(target,ground,83,210,t*.012,gold)
@@ -397,7 +407,7 @@ const heroArts=(()=>{
      }
      shake(t)
      if(story&&!brace&&hit&&t-last>(j?300:840)&&t-flash>410&&foe.dataset.pose==='8')pose(foe,0)
-     fx.burst(target,j?[196,145,237][hit-1]||191:191,(t-last)/390,color,136)
+     fx.burst(target,j?[196,145,237][hit-1]||191:hit===1?beamY:191,(t-last)/390,color,136)
      if(brace&&t-last<340)fx.spiral(target-22,ground,59,201,t*.004,'#85edff')
      if(lethal)foe.style.opacity=1-clamp((t-(j?5130:3130))/440)
      if(t>end-225)hero.style.opacity=1-fade

@@ -341,34 +341,52 @@ const desertBattle=(()=>{
   }
  }
  // A single cancellable idle track per arena. Combat owns the sprite during a turn.
+ // Match the head and boots to right1 (288×276), leaving crouches shorter.
+ // Each row gives target visible height, then [visible, full, bottom padding]
+ // for plain, dragon and gold frames when the source isn't tightly cropped.
+ const heroSizes={
+  juliet:{idle:[232],attack:[215],cast:[241],guard:[188],hurt:[226]},
+  chris:{idle:[248],attack:[225,[322,334,8],[326,344,15],[324,349,3]],
+   cast:[245,[331,352,9],[334,360,16],[334,362,16]],
+   guard:[202,[290,340,13],[292,349,5],[291,345,3]],
+   hurt:[232,[321,343,17],[325,361,14],[323,344,3]]}
+ }
+ function fitHero(hero,id,armor,name,watch=true){
+  const arena=hero.parentElement
+  const [height,...frames]=heroSizes[id][name]
+  const [visible,full,bottom]=frames[['plain','dragon','gold'].indexOf(armor)]||[1,1,0]
+  function align(){
+   if(!hero.clientWidth||!arena?.clientHeight)return
+   const ref=armor==='plain'?250:id==='juliet'?249:armor==='dragon'?247:248
+   const sole=253-ref
+   const unit=Math.min(hero.clientWidth/288,arena.clientHeight*(hero.closest('.hasPulse')?.74:.83)/276)
+   const scale=height*ref/250*unit/visible
+   hero.style.height=full*scale+'px'
+   hero.style.marginBottom='calc(min(2.5cqh,18px) + '+(sole*unit-bottom*scale)+'px)'
+  }
+  align()
+  const observer=watch&&typeof ResizeObserver==='function'?new ResizeObserver(align):null
+  if(arena)observer?.observe(arena)
+  return ()=>{observer?.disconnect();hero.style.height='';hero.style.marginBottom=''}
+ }
  function heroTrack(hero,id,armor){
   const base=hero.src,frame=new Image()
   frame.src='field/motion/'+id+'-'+armor+'-idle.webp'
   const ready=frame.decode().catch(()=>{})
-  // Visible bounds of right1 (288 x 276). The alternate frames are tightly cropped.
-  const [body,sole]=armor==='plain'?[250,3]:id==='juliet'?[249,4]:armor==='dragon'?[247,6]:[248,5]
-  function align(){
-   const w=hero.clientWidth,h=hero.clientHeight
-   if(!hero.dataset.rest||!w||!h||!frame.naturalHeight)return
-   const baseUnit=Math.min(w/288,h/276)
-   const drawn=Math.min(h,w*frame.naturalHeight/frame.naturalWidth)
-   hero.style.scale=String(body*baseUnit/drawn)
-   hero.style.translate='0 '+(-sole*baseUnit)+'px'
-  }
-  const observer=typeof ResizeObserver==='function'?new ResizeObserver(align):null
+  let reset
   let timer,anim
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function stop(){
    clearTimeout(timer);anim?.cancel();anim=null
    if(hero.dataset.rest){
-    observer?.disconnect();hero.src=base;delete hero.dataset.rest;hero.style.scale='';hero.style.translate=''
+    reset?.();hero.src=base;delete hero.dataset.rest
    }
   }
   function play(){
    if(!hero.isConnected||reduced.matches)return
    if(!frame.naturalWidth||document.hidden){timer=setTimeout(play,1000);return}
    hero.dataset.rest=id
-   hero.src=frame.src;align();observer?.observe(hero)
+   hero.src=frame.src;reset=fitHero(hero,id,armor,'idle')
    const movement=id==='chris'?['none','rotate(1deg)','rotate(-.5deg)','none']:['none','rotate(-1deg)','rotate(.5deg)','none']
    const duration=id==='chris'?910:1140
    anim=hero.animate(movement.map(transform=>({transform})),{duration,easing:'ease-in-out'})
@@ -498,12 +516,15 @@ const desertBattle=(()=>{
    arena.append(el);nodes.push(el);return el
   }
   const pose=(node,frames,time,delay=0)=>play(node,frames.map(transform=>({transform})),time,delay)
+  let resetHero
   const change=(node,name,delay,duration)=>{
    const url=motionPath(actor,armor,type,name),index=+(node===foe)
    jobs.push((async()=>{await pause(delay);if(!box.isConnected)return
     node.src=url;node.classList.add('acting',name)
+    if(node===hero)resetHero=fitHero(hero,actor,armor,name)
     if(lethal&&(node===foe||name==='hurt'))return
     await pause(duration);node.src=original[index];node.classList.remove('acting',name)
+    if(node===hero){resetHero?.();resetHero=null}
    })())
   }
   const pop=(el,t,d=0)=>play(el,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.12)',offset:.25},{opacity:1,transform:'scale(1)',offset:.7},{opacity:0,transform:'scale(1.28)'}],t,d)
@@ -609,11 +630,13 @@ const desertBattle=(()=>{
    await Promise.allSettled(jobs)
    if(lethal&&enemy){
     hero.src=motionPath(actor,armor,type,'hurt')
+    resetHero??=fitHero(hero,actor,armor,'hurt')
     await hero.animate([{transform:'none'},{transform:'translateY(19%) rotate(-54deg)',filter:'brightness(.6)'}],390).finished.catch(()=>{})
    }else if(lethal&&arena.dataset.story!=null){
     await foe.animate([{opacity:1},{opacity:.9,transform:'translateY(6%)',filter:'brightness(1.6)'},{opacity:0,transform:'translateY(16%)'}],{duration:415,fill:'forwards'}).finished.catch(()=>{})
    }else if(lethal)await dissolve(arena,foe,false)
   }finally{
+   resetHero?.()
    if(braced&&arena.dataset.story!=null&&!lethal)bossPose(foe,0)
    nodes.forEach(el=>el.remove())
   }
@@ -902,6 +925,7 @@ const desertBattle=(()=>{
     const down=arena.querySelector('img')
     down.src=motionPath(id,s.armor,b.type,'hurt')
     down.style.cssText='transform:translateY(19%) rotate(-54deg);filter:brightness(.6);animation:none'
+    fitHero(down,id,s.armor,'hurt',false)
    }
    Object.assign(arena.dataset,{actor:id,armor:s.armor,type:b.type,weapon:s.weapon||''})
    if(box.preloadKey!==[id,s.armor,b.type].join('/')){
