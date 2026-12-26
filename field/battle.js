@@ -140,7 +140,11 @@ const desertBattle=(()=>{
    return 'scales'
   }
   if(q.far)return q.mark?'pierce':'anchor'
-  return q.attacked&&r>=(q.orbitAt||0)?'orbit':'shove'
+  // A blocked or missed shove leaves the hero in place. The prince can
+  // disengage on his next action instead of repeating the same melee strike.
+  if(q.lastSkill==='shove')return 'anchor'
+  if((q.attacked||q.lastSkill==='pierce')&&r>=(q.orbitAt||0))return 'orbit'
+  return 'shove'
  }
  function royalStatus(arena,b){
   if(!b.pulse||!royalSkills[b.story])return
@@ -153,7 +157,6 @@ const desertBattle=(()=>{
    node.textContent=[q.sparks?text('불씨|Embers|火種')+' ×'+q.sparks:'',q.fire?text('불길|Flames|炎')+' '+q.fire:'',q.exposed===b.round?text('노출|Exposed|露出')+' +30%':''].filter(Boolean).join(' · ')
   }else if(!dragonForm(b)&&!awakened(b)){
    arena.dataset.range=q.far?'far':'near'
-   arena.insertAdjacentHTML('beforeend','<span class="lanceRange"></span>')
    node.textContent=(q.far?text('원거리|Far|遠距離'):text('근접|Close|近距離'))+(q.mark?text(' · 표식| · Marked| · 刻印'):'')
   }
   if(node.textContent)arena.append(node)
@@ -310,7 +313,10 @@ const desertBattle=(()=>{
      if(!s.hp)end='lose'
     }
    }
-   if(b.pulse&&b.story===1)q.attacked=t==='attack'
+   if(b.pulse&&b.story===1){
+    q.attacked=t==='attack'
+    q.lastSkill=move
+   }
    settle(s,b,end,t,events)
    if(end){
     delete s.duel
@@ -904,8 +910,10 @@ const desertBattle=(()=>{
     keys([[0,9],[150,10],[680,9],[840,0]])
     for(let i=0;i<3;i++)effect('arc',19,[[74,57,.65,i*120],[74,57,1,180+i*120],[74,57,1,360+i*120]],0,820,blue)
    }else if(k==='anchor'){
+    const retreat=arena.dataset.range==='near'
+    if(retreat)track([[0,0,0],[.18,6,-10],[.35,12,0],[1,12,0]],790)
     keys([[0,1],[160,6],[420,7],[790,0]])
-    effect('blade',20,[[74,53,.6,160],[56,3,1,100],[25,73,1,0],[25,73,.98]],0,760,blue)
+    effect('blade',20,[[retreat?79:74,53,.6,160],[56,3,1,100],[25,73,1,0],[25,73,.98]],0,760,blue)
     effect('ring',17,[[25,78,.3],[25,78,1],[25,78,.85]],420,440,blue)
    }else if(k==='embers'){
     for(let i=0;i<3;i++)effect('fire',6,[[21+i*4,84,.2],[21+i*4,67,1],[21+i*4,47,.1]],i*33,385,red)

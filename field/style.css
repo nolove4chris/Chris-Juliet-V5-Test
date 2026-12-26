@@ -305,11 +305,9 @@
 @keyframes jetShimmer{to{transform:scaleY(.79) skewX(4deg);filter:brightness(1.25)}}
 
 /* 13G-5 · Current conditions only. The move name appears on contact. */
-.r6 .royalStatus,.r6 .lanceRange,.r6 .cinders,.r6 .lavaBed,.r6 .royalCrack,.r6 .sunPillar,.r6 .sunWing,.r6 .royalWave,.r6 .royalSky,.r6 .fightArena.parrying:after{position:absolute;pointer-events:none}
+.r6 .royalStatus,.r6 .cinders,.r6 .lavaBed,.r6 .royalCrack,.r6 .sunPillar,.r6 .sunWing,.r6 .royalWave,.r6 .royalSky,.r6 .fightArena.parrying:after{position:absolute;pointer-events:none}
 .r6 .royalStatus{left:1%;top:2%;border:1px solid #ffc873;border-radius:9px;background:#331a22df;color:#fff2bc;padding:3px 7px;font:700 clamp(10px,1.6cqw,14px)/1.2 system-ui}
 .r6 [data-range] .royalStatus{background:#122944e8;border-color:#98f5ff;color:#d7ffff}
-.r6 .lanceRange{left:37%;width:26%;bottom:9%;height:6px;background:repeating-linear-gradient(90deg,#dafcff 0 2px,transparent 2px 10%);border-bottom:2px solid #70faff;filter:drop-shadow(0 0 3px #009fff)}
-.r6 [data-range=far] .lanceRange{width:33%}
 .r6 .fightArena[data-range=far] img+img{translate:12% 0}
 .r6 .fightArena.parrying:after{content:'';right:27%;top:30%;height:56%;width:11%;border-left:6px double #c8ffff;border-radius:50%;filter:drop-shadow(0 0 5px #00bfff)}
 .r6 .cinders{left:25%;top:53%;width:var(--body);height:var(--body);translate:-50% -50%}
