@@ -53,6 +53,23 @@ const desertBattle=(()=>{
   if(drain)return 'breath'
   return level&&b.round>=(q.locks||0)?'locks':'rain'
  }
+ const crownSkills=['edict','axe','court','flurry']
+ Object.assign(moves,{
+  edict:[0,'s','황금 칙령|Golden Edict|黄金の勅令'],
+  axe:[26,'p','처형인의 추|Executioner’s Weight|処刑人の重錘'],
+  court:[27,'m','불타는 조정|Burning Court|燃え盛る宮廷'],
+  flurry:[13,'p','폐왕의 난무|Dethroned Fury|廃王の乱舞',2],
+  ash:[6,'s','잿불|Cinders|残り火']
+ })
+ const gems=b=>b.crown?.gems??3
+ const crownPower=b=>b.story===3&&b.crown?.open===b.round?1.35:1
+ function kingMove(b){
+  const q=b.crown||{},count=gems(b),low=b.hp*2<=b.pulse.max
+  if(b.round===1||(!low&&count&&b.round%3===0))return 'edict'
+  if((low||count<=1)&&q.last!=='flurry')return 'flurry'
+  if(!low&&count>=2&&b.round>=(q.nextCourt||2))return 'court'
+  return 'axe'
+ }
  const pools=[[2,1],[3,2],[3,5],[1,4],[4,3],[5,7],[6,4],[6,0],[7,5],[7,1],[3,5],[3,5],[0,1],[0,1]]
  function pick(zone,r){
   const [main,other]=pools[zone]||pools[12]
@@ -92,7 +109,7 @@ const desertBattle=(()=>{
   let special=false,weak=false
   for(const [enemy,k,n,,,reaction] of events){
    if(enemy){
-    if(k==='depth'||k==='riposte'||k==='embers')continue
+    if(k==='ash'||k==='depth'||k==='riposte'||k==='embers')continue
     const cast=k.startsWith('oath')
     if(cast){p.foe=0;special=true}
     else if(boss)p.foe+=moves[k][0]?(n<0?20:0):15
@@ -116,7 +133,7 @@ const desertBattle=(()=>{
  }
  function castBoss(b,s,a,events,guard){
   const i=Math.min(b.story,4)
-  const hits=cappedHits(profiles[i].slice(0,guard&&i===1?1:undefined).map(([raw,kind],index)=>{
+  const hits=cappedHits(profiles[i].slice(i===3?3-gems(b):0,guard&&i===1?1:undefined).map(([raw,kind],index)=>{
    if(i===0&&!guard&&index===2)raw+=5*(b.royal?.sparks||0)
    if(i===1&&index===0&&b.royal?.far)raw+=10
    const base=journey.incoming(b.pulse.weak?Math.floor(raw*.75):raw,a,kind==='m'?'magic':'physical')
@@ -131,7 +148,7 @@ const desertBattle=(()=>{
   events.push([1,'oath'+i,-damage,false,0,guard?'guard':'',0,hits])
  }
  function castHero(id,b,s,a,events,brace){
-  const power=Math.floor(superPower(id,a,brace)*(b.royal?.exposed===b.round?1.3:1)),one=Math.floor(power/5),two=Math.floor(power*3/10)
+  const power=Math.floor(superPower(id,a,brace)*crownPower(b)*(b.royal?.exposed===b.round?1.3:1)),one=Math.floor(power/5),two=Math.floor(power*3/10)
   const hits=cappedHits(id==='chris'?[power]:[one,two,power-one-two],b.hp)
   const damage=hits.reduce((sum,v)=>sum+v,0)
   b.hp-=damage
@@ -183,13 +200,14 @@ const desertBattle=(()=>{
  function nextMove(b){
   if(dragonForm(b))return 'wyrm'
   if(awakened(b))return 'oath'+Math.min(b.story,4)
+  if(b.story===3&&b.pulse)return kingMove(b)
   if(b.story===2)return b.pulse?lakeMove(b):['wave','siphon','bubble'][(b.round-1)%3]
   if(b.pulse&&royalSkills[b.story])return royalMove(b)
   const pattern=b.story==null?enemies[b.type].pattern:desertStory.enemy(b.story).pattern
   if(!b.cycle&&legacy[b.type])return legacy[b.type][(b.round-1)%legacy[b.type].length]
   return pattern[(b.round-1+(b.offset||0))%pattern.length]
  }
- const impactTimes={oath2:[1720,2080],depth:[300],breath:[480],oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
+ const impactTimes={axe:[680],court:[810],flurry:[355,700,1020],ash:[235],oath2:[1720,2080],depth:[300],breath:[480],oath0:[1100,1480,1980],oath1:[1480,2270],pierce:[465],glide:[505],embers:[175]}
  const contactTime=k=>impactTimes[k]?.[0]??(moves[k][1]==='m'?(k==='shards'?445:505):moves[k][1]==='s'?390:320)
  const typeText=k=>({m:['마법','Magic','魔法'],p:['물리','Physical','物理'],s:['특수','Special','特殊']})[moves[k][1]][lang()]
  const description=(k,r)=>moveName(k,r)+' · '+(k.startsWith('oath')?text('오의|Super Move|奥義'):typeText(k))+(moves[k][3]>1&&!k.startsWith('oath')?' ×'+moves[k][3]:'')
@@ -250,8 +268,18 @@ const desertBattle=(()=>{
    if(!b||!expected||expected.round!==b.round||expected.serial!==b.serial||!allowed(s,t))throw Error('Invalid turn')
    const a=journey.stats(id,storage,Date.now(),s),e=b.story==null?enemies[b.type]:desertStory.enemy(b.story),events=[]
    if(b.pulse)e.hp=b.pulse.max
+   if(b.story===3&&b.pulse)e.agility+=2*(3-gems(b))
    let end=''
-   const move=nextMove(b),[raw,category,,hits=1]=moves[move]
+   const crown=b.story===3&&b.pulse?(b.crown??={gems:3}):null
+   const move=nextMove(b),[base,category,,strikes=1]=moves[move]
+   const raw=base+(move==='axe'&&crown.guarded?6:0)
+   const hits=move==='flurry'&&!crown.gems?3:strikes
+   const ward=move==='brace'||move==='edict'
+   function spend(count){
+    if(!crown.gems)return
+    crown.gems=Math.max(0,crown.gems-count)
+    if(!crown.gems)crown.open=b.round+1
+   }
    const q=b.pulse&&royalSkills[b.story]?(b.royal??={}):{}
    const half=b.pulse&&b.hp*2<=b.pulse.max,blocked=t==='guard',physical=t==='attack'||journey.skills[t]?.kind==='physical'
    const lake=b.story===2&&b.pulse?(b.lake??={level:0}):null
@@ -262,6 +290,7 @@ const desertBattle=(()=>{
    function strike(){
     if(awakened(b)){
      castBoss(b,s,a,events,blocked)
+     if(crown)spend(3)
      if(lake)b.lake={level:0}
      if(b.story===0){q.sparks=0;q.fire=0}
      if(b.story===1){q.far=false;q.mark=false}
@@ -279,6 +308,9 @@ const desertBattle=(()=>{
      if(move==='mirror')lake.level+=t==='attack'?-1:1
      if(blocked&&move!=='breath')lake.level--
      lake.level=Math.max(0,Math.min(3,lake.level))
+    }
+    if(move==='court'){
+     spend(1);crown.nextCourt=b.round+3;crown.ash=b.round+1
     }
     const regen=move==='breath'&&!blocked?dmg:move==='molt'&&t!=='attack'?8*q.sparks:0
     switch(move){
@@ -300,7 +332,7 @@ const desertBattle=(()=>{
    function act(){
     if(t==='super'){
      if(lake&&id==='juliet')delete lake.bound
-     castHero(id,b,s,a,events,move==='brace')
+     castHero(id,b,s,a,events,ward)
      if(!b.hp)end='win'
      return
     }
@@ -326,10 +358,11 @@ const desertBattle=(()=>{
     }
     if(move==='mirror'&&spell){events.push([0,t,0,false,0,'reflect']);return}
     const crit=random()<.05+a.luck*.003
-    const braced=move==='brace'
+    const braced=ward
     const distance=b.story===1&&b.pulse&&physical?(q.far?.75:t==='attack'?1.2:1):1
-    const mult=distance*(counter?.5:1)*(q.exposed===b.round?1.3:1)
+    const mult=crownPower(b)*distance*(counter?.5:1)*(q.exposed===b.round?1.3:1)
     const amount=Math.min(b.hp,Math.floor((c?journey.power(t,a):a.attack+4)*(crit?1.5:1)*mult/(braced?2:1)))
+    if(move==='edict'&&t==='attack')spend(1)
     b.hp-=amount;events.push(braced?[0,t,-amount,crit,0,'brace']:[0,t,-amount,crit])
     if(!b.hp)end='win'
     else if(counter&&amount){
@@ -356,6 +389,18 @@ const desertBattle=(()=>{
    if(b.pulse&&b.story===1){
     q.attacked=t==='attack'
     q.lastSkill=move
+   }
+   if(crown){
+    crown.guarded=blocked
+    crown.last=move
+    if(crown.ash===b.round){
+     delete crown.ash
+     if(!end&&!blocked&&journey.skills[t]?.kind!=='heal'&&!journey.catalog[t]?.heal){
+      const hit=Math.min(s.hp,6)
+      s.hp-=hit;events.push([1,'ash',-hit,false,0,'hurt',0,[hit]])
+      if(!s.hp)end='lose'
+     }
+    }
    }
    if(!end&&b.lake?.level===3){
     const hit=Math.min(8,s.hp)
@@ -403,7 +448,7 @@ const desertBattle=(()=>{
  const pause=ms=>new Promise(ok=>setTimeout(ok,ms))
  // Keep the simulation events intact. A manual guard and its impact share one pose.
  function timeline(events){
-  if(events.some(e=>!e[0]&&e[5]==='brace'))return events.filter(e=>!(e[0]&&e[1]==='brace'))
+  if(events.some(e=>!e[0]&&e[5]==='brace'))return events.filter(e=>!(e[0]&&['brace','edict'].includes(e[1])))
   const guard=events.find(([who,k])=>!who&&k==='guard')
   if(!guard||!events.some(e=>e[5]==='guard'))return events
   return events.filter(e=>e!==guard).map(e=>e[5]==='guard'?[...e.slice(0,6),guard[2],e[7]]:e)
@@ -671,10 +716,18 @@ const desertBattle=(()=>{
    if(reduced){el.style.opacity=1;jobs.push(pause(580));return}
    play(el,[{opacity:0,transform:'translate(-50%,35%) scale(.6)'},{opacity:1,transform:'translate(-50%,-10%) scale(1.2)',offset:.18},{opacity:1,transform:'translate(-50%,-35%)',offset:.8},{opacity:0,transform:'translate(-50%,-60%)'}],540,delay)
   }
-  const shield=d=>pop(layer(k==='oath0'?28:34,k==='oath0'?61:57,14,'#39e8ff','<path d="M50 4L88 18Q90 73 50 96Q10 73 12 18Z" fill="#149abb88" stroke="white" stroke-width="4"/><path d="M50 16L76 26Q78 62 50 83Z" fill="#dcffff"/><path d="M40 41L50 28L60 41L50 63Z" fill="#ffdb71"/>'),490+tail+(k==='oath1'?1100:k==='oath0'?280:0),d)
+  const shield=d=>{
+   const node=layer(k==='oath0'?28:34,k==='oath0'?61:57,14,'#39e8ff','<path d="M50 4L88 18Q90 73 50 96Q10 73 12 18Z" fill="#149abb88" stroke="white" stroke-width="4"/><path d="M50 16L76 26Q78 62 50 83Z" fill="#dcffff"/><path d="M40 41L50 28L60 41L50 63Z" fill="#ffdb71"/>')
+   if(k==='oath3'||k==='flurry'){
+    const duration=tail+490
+    play(node,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)',offset:120/duration},
+     {opacity:1,transform:'scale(1.08)',offset:(tail+245)/duration},{opacity:0,transform:'scale(1.25)'}],duration,d)
+   }else pop(node,490+tail+(k==='oath1'?1100:k==='oath0'?280:0),d)
+  }
   const magic=(k==="super"&&actor==="juliet")||k==='fire'||k==='storm'||k==='heal'
   const shot=!enemy&&actor==='juliet'&&weapon==='bow'&&k==='attack'
-  const contact=enemy?contactTime(k):(shot||magic)?535:325
+  const meteor=k==='oath3'?[...[1100,1380,1660].slice(0,Number(arena.dataset.gems??3)),2350]:null
+  const contact=enemy?(meteor?.[0]??contactTime(k)):(shot||magic)?535:325
   const guard=reaction==='block'||reaction==='guard'
   const braced=!enemy&&reaction==='brace'
   const tint=braced||guard?'#9efaff':reaction==='miss'?'#fff':n>0?'#a1ffb1':critical?'#ffdc53':'#fff4dc'
@@ -682,8 +735,8 @@ const desertBattle=(()=>{
   const gap=k==='shards'?110:170
   const when=(delay,fn)=>jobs.push((async()=>{if(!reduced)await pause(delay);fn()})())
   const impacts=parts.length?parts.map(v=>-v):[n||0]
-  const impactAt=i=>impactTimes[k]?.[i]??(contact+i*gap)
-  const tail=impactAt(impacts.length-1)-contact
+  const impactAt=i=>meteor?.[i]??impactTimes[k]?.[i]??(contact+i*gap)
+  const tail=(meteor?.at(-1)??impactAt(impacts.length-1))-contact
   if(restored)when(k==='breath'?910:k==='siphon'?800:400,()=>tick(1,restored))
   if(mp)when(0,()=>tick(0,0,mp))
   if(restored)number(76,'+'+restored+' HP','#83ffc9',k==='breath'?910:k==='siphon'?800:400)
@@ -699,6 +752,7 @@ const desertBattle=(()=>{
    if(braced){
     const barrier=layer(66,56,16,'#57cdff','<path d="M50 4L91 18Q90 73 50 96Q10 73 9 18Z" fill="#143372bb" stroke="#ffdc85" stroke-width="4"/><path d="M50 12L83 23Q81 66 50 87Q19 66 17 23Z" fill="#55bbef55" stroke="#a3faff" stroke-width="2"/><path d="M50 21L65 49 50 75 35 49Z" fill="#fff6c7"/>')
     barrier.className='ironBarrier'
+    if(arena.querySelector('.kingSeal'))barrier.hidden=true
     if(arena.dataset.story!=null)bossPose(foe,2)
     if(reduced)barrier.style.opacity=1
     else{
@@ -710,16 +764,21 @@ const desertBattle=(()=>{
    }
    if(reduced){await Promise.allSettled(jobs);if(lethal&&!enemy&&!arena.dataset.story)await dissolve(arena,foe,true);return}
    if(enemy){
-    jobs.push(animateFoe(box,k,n,reaction))
+    if(crownSkills.includes(k)||k==='oath3'||k==='ash')jobs.push(kingArts.perform(arena,k,reaction,royalPoses,text,meteor))
+    else jobs.push(animateFoe(box,k,n,reaction))
     if(reaction==='miss'){
      pose(hero,['none','translate(-34%,-12%) rotate(-14deg)','translate(-39%,-7%) rotate(-7deg)','none'],535,contact-185)
      for(let i=0;i<3;i++)pop(layer(26-i,45+i*12,13,'#b9ffff','<path d="M0 52L100 42 25 55Z"/>'),260,contact-95+i*35)
     }else if(guard){
      const hits=impacts.length
      change(hero,'guard',contact-200,540+tail+(k==='oath1'?820:0));shield(contact-(k==='oath0'||k==='oath1'?390:170))
-     const recoil=['none']
-     for(let i=0;i<hits;i++)recoil.push('translateX(-6%) rotate(-4deg)','none')
-     pose(hero,recoil,hits===1?320:tail+gap,contact)
+     if(meteor||k==='flurry'){
+      impacts.forEach((_,i)=>pose(hero,['none','translateX(-6%) rotate(-4deg)','none'],225,impactAt(i)))
+     }else{
+      const recoil=['none']
+      for(let i=0;i<hits;i++)recoil.push('translateX(-6%) rotate(-4deg)','none')
+      pose(hero,recoil,hits===1?320:tail+gap,contact)
+     }
     }else if(n<0){
      change(hero,'hurt',contact,460+tail)
      impacts.forEach((_,i)=>{
@@ -953,7 +1012,7 @@ const desertBattle=(()=>{
  const royalFrames=new Map()
  function prepareRoyal(key){
   if(!royalFrames.has(key)){
-   const frames=Array.from({length:6},(_,i)=>{
+   const frames=Array.from({length:key==='regalia'?9:6},(_,i)=>{
     const img=new Image()
     img.src='field/motion/boss/'+key+'-'+i+'.webp'
     return img
@@ -970,6 +1029,7 @@ const desertBattle=(()=>{
     if(!foe.isConnected)return
     if(frames?.[index].naturalWidth){
      // Allow for the headroom around the extended spear and the wing tips.
+     if(key==='regalia')foe.style.scale=kingArts.scale(index)
      if(key==='skywing')foe.style.scale='1.18'
      foe.src=frames[index].src
     }
@@ -1491,6 +1551,7 @@ const desertBattle=(()=>{
    updateArt()
    const a=journey.stats(id,preview?{getItem:()=>null}:storage,Date.now(),s),e=b.story==null?enemies[b.type]:desertStory.enemy(b.story),enemy=e.name[lang()]
    if(b.pulse)e.hp=b.pulse.max
+   if(b.story===3&&b.pulse)e.agility+=2*(3-gems(b))
    if(b.story===2&&b.lake?.bound===b.round)a.agility=Math.max(0,a.agility-6)
    const first=initiative(a,e)?hero:enemy
    const bar=(n,max)=>'<i><b style="width:'+100*n/max+'%"></b></i>'
@@ -1507,6 +1568,10 @@ const desertBattle=(()=>{
     const sprite=arena.querySelector('img+img')
     sprite.dataset.pose=0
     sprite.alt=enemy
+    if(b.story===3){
+     arena.dataset.gems=gems(b)
+     kingArts.mount(arena,b,text)
+    }
     if(!awakened(b)&&!dragonForm(b))idle=idleTrack(sprite)
    }
    if(end==='lose'){
@@ -1528,6 +1593,7 @@ const desertBattle=(()=>{
    }
    if(!end&&(!preview||b.story!=null))heroIdle=heroTrack(arena.querySelector('img'),id,s.armor)
    box.turnReady=[...box.prepared,box.bowReady,heroIdle?.ready,b.story==null?null:prepareBoss(b.story)]
+   if(b.story===3)box.turnReady.push(prepareRoyal('regalia'))
    const actions=box.querySelector('.fightActions')
    if(b.pulse&&!end){
     mountPassion(box,arena,b,id,a)
@@ -1597,12 +1663,12 @@ const desertBattle=(()=>{
        const plan=box.querySelector('.foePlan')
        plan.hidden=!who&&reaction!=='brace'
        if(reaction==='brace'){
-        plan.textContent=braceLabel()
+        plan.textContent=(planned==='edict'?moveName('edict')+' · ':'')+braceLabel()
         plan.className='foePlan casting s'
        }
        if(who){
         const broken=t==='attack'&&['molt','anchor'].includes(k)
-        plan.textContent=description(k,arena.dataset.story)+(broken?text(' · 차단| · Interrupted| · 阻止'):'')
+        plan.textContent=(k==='flurry'&&!gems(b)?description(k,3).replace('×2','×3'):description(k,arena.dataset.story))+(broken?text(' · 차단| · Interrupted| · 阻止'):'')
         plan.className='foePlan casting '+moves[k][1]
        }
        box.querySelector('.fightLog').textContent=(who?enemy:hero)+' · '+(who?description(k,b.story):label[k])
@@ -1616,10 +1682,12 @@ const desertBattle=(()=>{
         }
        }
        const fatal=n<0&&(who?r.end==='lose':r.end==='win')&&hp[who?0:1]<=-n
+       const seal=planned==='edict'&&reaction==='brace'?kingArts.seal(arena):null
        if(k==='super'&&typeof heroArts!=='undefined'){
         const recovery=r.events.find(ev=>ev[1]==='starlight')?.[2]||0
         await heroArts.present({box,night:arenaPath(zoneAtStart,true),parts,heal:recovery,brace:reaction==='brace',lethal:fatal,tick,pose:bossPose,name:artName(id),lang:lang()})
        }else await motion(box,k,n,reaction,!!who,crit,heal,mp,fatal,parts,tick)
+       if(seal)await seal(k==='attack')
        if(k.startsWith('oath')&&k!=='oath1'&&!fatal){
         arena.querySelector('img+img').src=bossPath(b.story,0)
         arena.querySelector('img+img').classList.remove('ascended')
@@ -1666,7 +1734,7 @@ const desertBattle=(()=>{
      rest.onclick=async()=>{await Promise.all(box.turnReady);if(!pending&&!ended)heroIdle?.resume(true)}
      actions.append(rest)
     }
-    for(const k of royalSkills[b.story]||e.pattern)add(moveName(k,b.story),()=>showcase(host,k))
+    for(const k of b.story===3?[...crownSkills,'oath3']:royalSkills[b.story]||e.pattern)add(moveName(k,b.story),()=>showcase(host,k))
     add(['피격','Hit reaction','被弾'][lang()],async()=>{
      const log=box.querySelector('.fightLog'),msg=log.textContent
      log.textContent=hero+' · '+label.attack
@@ -1710,7 +1778,7 @@ const desertBattle=(()=>{
   const box=host.querySelector('.duel'),plan=box.querySelector('.foePlan'),log=box.querySelector('.fightLog')
   const msg=log.textContent,initial=plan.textContent
   const arena=box.querySelector('.fightArena')
-  const index=(royalSkills[arena.dataset.story]||(arena.dataset.story==null?enemies[arena.dataset.type]:desertStory.enemy(+arena.dataset.story)).pattern).indexOf(k)
+  const index=(arena.dataset.story==='3'?[...crownSkills,'oath3']:royalSkills[arena.dataset.story]||(arena.dataset.story==null?enemies[arena.dataset.type]:desertStory.enemy(+arena.dataset.story)).pattern).indexOf(k)
   if(index<0)return
   const turn=box.querySelector('.fightTop strong').firstChild,initialTurn=turn.data
   turn.data=initialTurn.replace(/1$/,String(index+1))
@@ -1720,15 +1788,23 @@ const desertBattle=(()=>{
   plan.textContent=description(k,arena.dataset.story);plan.className='foePlan casting '+kind
   log.textContent=description(k,arena.dataset.story)
   try{
-   if(k==='brace'){
+   if(k==='oath3'){
+    const stats=journey.stats(arena.dataset.actor,{getItem:()=>null},Date.now(),{armor:arena.dataset.armor})
+    const hits=profiles[3].map(([v,type])=>journey.incoming(v,stats,type==='m'?'magic':'physical'))
+    fireMantle(arena)
+    try{await motion(box,k,-hits.reduce((a,b)=>a+b,0),'hurt',true,false,0,0,false,hits)}
+    finally{arena.querySelector('.inferno')?.remove()}
+   }else if(k==='brace'||k==='edict'){
+    const seal=k==='edict'?kingArts.seal(arena):null
     const {actor,armor,weapon}=arena.dataset
     const stats=journey.stats(actor,{getItem:()=>null},Date.now(),{armor,weapon})
     const full=heroDamage(stats.attack+4,false,false),half=heroDamage(stats.attack+4,false,true)
     plan.textContent=braceLabel()
     log.textContent=moveName(k)+' · '+full+' → '+half+' HP'
     await motion(box,'attack',-half,'brace')
+    if(seal)await seal(false)
    }else await motion(box,k,-damage,damage?'hurt':'',true,false,k==='bloom'?10:k==='breath'?damage:k==='siphon'?Math.ceil(damage/2):0,0,false,splitDamage(damage,hits,damage))}
-  finally{turn.data=initialTurn;plan.textContent=initial;plan.className='foePlan';log.textContent=msg}
+  finally{if(arena.dataset.story==='3')kingArts.restore(arena);turn.data=initialTurn;plan.textContent=initial;plan.className='foePlan';log.textContent=msg}
  }
  return {open,start,showcase,moveName,demo,resolveHit,arenaPath,play,meter,initiative,enemies,allowed,names,pick,nextMove,moves}
 })()

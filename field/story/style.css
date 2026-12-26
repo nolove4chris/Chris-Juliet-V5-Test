@@ -39,3 +39,16 @@
 .r6 .shoreQuestion .cineText footer{flex-wrap:wrap}
 .r6 .shoreQuestion .cineText button{white-space:normal;max-width:100%;padding-block:.3em}
 .r6 .fightArena canvas.bowShot{position:absolute;inset:0;width:100%;height:100%;cursor:default;pointer-events:none}
+.r6 .crownGems{position:absolute;left:1.5%;top:3%;z-index:4;display:flex;align-items:center;gap:.46em;padding:.22em .65em .22em .43em;color:#fff1cc;background:linear-gradient(#562235ed,#241531ee);border:1px solid #ffc961;border-radius:1em;font:700 clamp(10px,1.45cqw,15px)/1.25 system-ui;pointer-events:none}
+.r6 .crownGems svg{width:1.6em}
+.r6 .crownGems i{width:.77em;height:.77em;rotate:45deg;background:linear-gradient(135deg,#fff9c3,#ff532c 42%,#ae083b 50%,#ff9047);border:1px solid #ffd670;box-shadow:0 0 5px #ed4e22}
+.r6 .crownGems .spent,.r6 .broken svg{filter:grayscale(1) brightness(.48)}
+.r6 .kingSeal{position:absolute;left:65%;top:55%;translate:-50% -50%;height:74%;aspect-ratio:1;z-index:3;filter:drop-shadow(0 0 4px #ff721b);pointer-events:none}
+.r6 .kingSeal .fault{opacity:0}
+.r6 .kingSeal.crack .fault{opacity:1}
+.r6 .fightArena canvas.throneFx,.r6 .lostPrince{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:default;z-index:2}
+.r6 .fightArena canvas.sunsetDisk{z-index:0}
+.r6 .fightArena[data-story="3"]>img{position:relative;z-index:1}
+.r6 .lostPrince{opacity:0;left:55%;width:40%;background:url(../motion/boss/prince-0.webp) center 40% / contain no-repeat;filter:brightness(0) drop-shadow(0 0 7px #ffd480);z-index:0}
+.r6 .royalRuin{position:absolute;left:75%;top:15%;width:7%;pointer-events:none;z-index:4;transform:translateX(-50%)}
+.r6 .royalRuin span{position:absolute;inset:0;opacity:0;filter:drop-shadow(0 0 4px #ff8921)}
