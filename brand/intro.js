@@ -10,11 +10,11 @@
  html.introOn dialog,html.introOn dialog::backdrop{visibility:hidden!important}
  html.introOn::before,html.introOn::after{content:"";position:fixed;inset:0;z-index:2147483647;background:white}
  html.introOn::after{opacity:0;background:transparent url("brand/mari.webp") center/min(58vw,330px,70vh) auto no-repeat}
- html.introOn.introReady::after{animation:mariIntro 1250ms ease-in-out both}
- html.introOn.introReady::before{animation:mariClear 1250ms ease both}
+ html.introOn.introReady::after{animation:mariIntro 1750ms ease-in-out both}
+ html.introOn.introReady::before{animation:mariClear 1750ms ease both}
  html.introOn.introReady body{opacity:1}
- @keyframes mariIntro{0%,86%,100%{opacity:0}28%,56%{opacity:1}}
- @keyframes mariClear{0%,86%{opacity:1}100%{opacity:0}}
+ @keyframes mariIntro{0%,90%,100%{opacity:0}20%,68.5714%{opacity:1}}
+ @keyframes mariClear{0%,90%{opacity:1}100%{opacity:0}}
  @media(prefers-reduced-motion:reduce){html.introOn.introReady::after{animation:none;opacity:1}html.introOn.introReady::before{animation:none}}
  `
  document.head.append(style)
@@ -31,6 +31,6 @@
   try{sessionStorage.setItem(key,'1')}catch{}
   clearTimeout(timer)
   root.classList.add('introReady')
-  timer=setTimeout(close,matchMedia('(prefers-reduced-motion: reduce)').matches?650:1250)
+  timer=setTimeout(close,matchMedia('(prefers-reduced-motion: reduce)').matches?1150:1750)
  }).catch(close)
 })()

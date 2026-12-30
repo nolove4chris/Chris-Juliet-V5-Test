@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="language.js"></script><script src="brand/intro.js?v=140"></script><script src="profile.js"></script><title>Chris & Juliet · 桜の村</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="language.js"></script><script src="brand/intro.js?v=141"></script><script src="profile.js"></script><title>Chris & Juliet · 桜の村</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#ebd4bd;color:#512e22;font:600 15px system-ui;overflow:hidden}body:before{content:'';position:fixed;inset:-25px;background:center/cover url(img/maps/town.webp);filter:blur(19px) brightness(.82)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}button:active{filter:brightness(.9)}img{display:block;width:100%;pointer-events:none;user-select:none}main{width:min(100vw,62dvh);height:100dvh;position:relative;margin:auto;isolation:isolate;overflow:hidden;background:#fbeacb;box-shadow:0 0 50px #47311e55;container-type:size;user-select:none}
@@ -26,8 +26,14 @@ h2{margin:2px 0 4px;font:italic bold 7cqw Georgia,serif;color:#98425b}p{margin:6
 <path d="M-146 20H-95M95 20H146" stroke="currentColor" stroke-width="2.5"/>
 <text y="81" font-size="46" font-weight="bold" letter-spacing="2" textLength="390" lengthAdjust="spacingAndGlyphs">MARIMANIACS</text>
 </g></defs>
-<use href="#pavingInscription" y="1" fill="#65412f" color="#65412f" opacity=".74" stroke="#754430" stroke-width="4.5" stroke-linejoin="round"/>
-<use href="#pavingInscription" fill="#fff7d4" color="#fff7d4" stroke="#fff7d4" stroke-width="1.2"/>
+<style>
+ .pavingPaint{color:#542923}
+ .pavingEdge{color:#fff1cd}
+ :root:is([data-sky="night"],[data-sky="late"]) .pavingPaint{color:#fff1bc}
+ :root:is([data-sky="night"],[data-sky="late"]) .pavingEdge{color:#281922}
+</style>
+<use href="#pavingInscription" class="pavingEdge" y="1.7" fill="currentColor" stroke="currentColor" opacity=".78" stroke-width="4.6" stroke-linejoin="round"/>
+<use href="#pavingInscription" class="pavingPaint" fill="currentColor" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
 </g></svg>
 <div id="hero"><span id="tag"></span><img id="figure" alt=""></div></div>
 <header><h1>Chris &amp; Juliet</h1><span id="dayCount" hidden></span><div id="hint" role="status">行きたい建物をタップしてね</div></header>
